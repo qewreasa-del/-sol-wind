@@ -361,27 +361,34 @@ window.registerUser = async function() {
       return showMessage(error.message);
     }
 
-    if (data.session) {
+    
+if (data.session) {
   const loaded = await loadUser(data.session.user);
+
   if (loaded) {
     closeModal();
     showSolWindWelcome();
+  } else {
+    showMessage("Account created, but the profile could not be loaded.");
   }
-    }
-      else showMessage("Account created, but the profile could not be loaded. Check the profiles table and signup trigger.");
-    } else {
-      showMessage("Account created, but no session was returned. Check Supabase email confirmation settings.");
-    }
+} else {
+  showMessage("Account created, but no session was returned. Check Supabase email confirmation settings.");
+}
   } catch (error) {
     showMessage(error.message || "Registration failed.");
   } finally {
     const currentButton = document.querySelector("#modalContent button");
-    if (currentButton) {
+
+    if (
+      currentButton &&
+      document.getElementById("modalTitle").textContent === "Create SOL WIND Account"
+    ) {
       currentButton.disabled = false;
       currentButton.textContent = "Create Account";
     }
   }
 };
+
 
 /* LOGIN */
 window.loginUser = async function() {
@@ -412,12 +419,17 @@ if (loaded) {
     showMessage(error.message || "Login failed.");
   } finally {
     const currentButton = document.querySelector("#modalContent button");
-    if (currentButton) {
-      currentButton.disabled = false;
-      currentButton.textContent = "Login";
-    }
+    
+if (
+  currentButton &&
+  document.getElementById("modalTitle").textContent === "SOL WIND Login"
+) {
+  currentButton.disabled = false;
+  currentButton.textContent = "Login";
+}
   }
 };
+
 
 /* LOAD PROFILE */
 async function loadUser(user) {
