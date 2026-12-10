@@ -1327,10 +1327,12 @@ window.openSection = async function(section) {
       {number:3,name:"Level 3",rate:"1%"}
     ];
 
-    const myReferralCode = currentProfile?.referral_code || "";
-    const myReferralLink = myReferralCode
-      ? "https://qewreasa-del.github.io/-sol-wind/?ref=" + encodeURIComponent(myReferralCode)
-      : "";
+    
+const myReferralCode = currentProfile?.referral_code || "";
+const myReferralLink = myReferralCode
+  ? "https://sol-wind.pages.dev/?ref=" + encodeURIComponent(myReferralCode)
+  : "";
+
 
     document.getElementById("modalContent").innerHTML = `
       <div style="background:#e0edc4;padding:15px;border-radius:15px;color:#173b18">
