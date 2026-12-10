@@ -679,9 +679,9 @@ async function loadPackages() {
   const list = document.getElementById("productList");
 
   const { data, error } = await supabase
-    .from("solar_packages")
-    .select("id, package_name, wattage, price, daily_profit, duration_days, total_profit, image_url, active")
-    .order("price", { ascending: true });
+  .from("solar_packages")
+  .select("id, package_name, wattage, price, duration_days, total_profit, image_url, active")
+  .order("price", { ascending: true });
 
   if (error) {
     list.innerHTML = "<p style='text-align:center;padding:20px'>Could not load packages. Please refresh the page.</p>";
@@ -730,12 +730,18 @@ async function loadPackages() {
     const info = document.createElement("div");
     info.className = "product-info";
 
-    const rows = [
-      ["Amount:", price === 0 ? "FREE" : money(price) + " UGX"],
-      ["Daily Return:", money(pkg.daily_profit) + " UGX"],
-      ["Total Return:", money(total) + " UGX"],
-      ["Duration:", pkg.duration_days + (Number(pkg.duration_days) === 1 ? " Day" : " Days")]
-    ];
+    
+const rows = [
+  ["Amount:", price === 0 ? "FREE" : money(price) + " UGX"],
+  ["Daily Return:", money(
+    Number(pkg.duration_days) > 0
+      ? total / Number(pkg.duration_days)
+      : 0
+  ) + " UGX"],
+  ["Total Return:", money(total) + " UGX"],
+  ["Duration:", pkg.duration_days + (Number(pkg.duration_days) === 1 ? " Day" : " Days")]
+];
+
 
     rows.forEach(([label, value]) => {
       const row = document.createElement("div");
@@ -758,9 +764,54 @@ async function loadPackages() {
     invest.textContent = active ? "Invest Now" : "Coming Soon";
     invest.disabled = !active;
 
-    invest.addEventListener("click", () => {
-      window.openSection("Investment");
-    });
+    invest.addEventListener("click", async () => {
+  if (!currentUser) {
+    return showAuth("login");
+  }
+
+  const confirmed = confirm(
+    "Buy " + pkg.package_name + " for " +
+    (price === 0 ? "FREE" : money(price) + " UGX") + "?"
+  );
+
+  if (!confirmed) return;
+
+  invest.disabled = true;
+  invest.textContent = "Processing...";
+
+  const requestId = crypto.randomUUID();
+
+  const { data, error } = await supabase.rpc(
+    "purchase_solar_package",
+    {
+      p_package_id: pkg.id,
+      p_request_id: requestId
+    }
+  );
+
+  if (error) {
+    alert(error.message);
+    invest.disabled = false;
+    invest.textContent = "Invest Now";
+    return;
+  }
+
+  const { data: profile, error: profileError } = await supabase
+    .from("profiles")
+    .select("username, phone, balance, role")
+    .eq("id", currentUser.id)
+    .single();
+
+  if (!profileError) {
+    currentProfile = profile;
+    document.getElementById("balance").textContent =
+      money(profile.balance) + " UGX";
+  }
+
+  alert("Package purchased successfully!");
+
+  await loadPackages();
+});
 
     const status = document.createElement("div");
     status.className = "status";
