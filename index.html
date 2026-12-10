@@ -275,6 +275,45 @@ window.showAuth = function(mode) {
     `);
   }
 };
+  
+window.showSolWindWelcome = function() {
+  openModal("WELCOME TO SOL WIND", `
+    <div style="text-align:center;padding:10px">
+      <div style="font-size:35px">☀️</div>
+
+      <p>
+        SOL WIND provides investment opportunities,
+        daily earnings tracking, referral rewards
+        and convenient wallet management.
+      </p>
+
+      <p style="font-weight:bold;color:#087c16">
+        WHATSAPP COMMUNITY
+      </p>
+      <p>Join our official WhatsApp Group for news and updates.</p>
+
+      <button style="width:100%"
+        onclick="window.open('GROUP_LINK_HERE','_blank')">
+        Join WhatsApp Group
+      </button>
+
+      <p style="font-weight:bold;color:#087c16;margin-top:15px">
+        CUSTOMER SUPPORT
+      </p>
+      <p>Need help? Contact us on WhatsApp.</p>
+
+      <button style="width:100%"
+        onclick="window.open('https://wa.me/256707972328','_blank')">
+        Contact Support – 0707972328
+      </button>
+
+      <p style="margin-top:15px;font-weight:bold;color:#087c16">
+        SOL WIND – Powering Opportunities, Building the Future!
+      </p>
+    </div>
+  `);
+};
+
 
 function usernameEmail(username) {
   return username.trim().toLowerCase() + "@login.solwind.invalid";
@@ -323,8 +362,12 @@ window.registerUser = async function() {
     }
 
     if (data.session) {
-      const loaded = await loadUser(data.session.user);
-      if (loaded) closeModal();
+  const loaded = await loadUser(data.session.user);
+  if (loaded) {
+    closeModal();
+    showSolWindWelcome();
+  }
+    }
       else showMessage("Account created, but the profile could not be loaded. Check the profiles table and signup trigger.");
     } else {
       showMessage("Account created, but no session was returned. Check Supabase email confirmation settings.");
@@ -361,7 +404,10 @@ window.loginUser = async function() {
     if (error) return showMessage("Login failed: " + error.message);
 
     const loaded = await loadUser(data.user);
-    if (loaded) closeModal();
+if (loaded) {
+  closeModal();
+  showSolWindWelcome();
+  }
   } catch (error) {
     showMessage(error.message || "Login failed.");
   } finally {
