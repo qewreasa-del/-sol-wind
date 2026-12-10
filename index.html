@@ -864,13 +864,19 @@ function escapeText(value) {
   }[char]));
 }
 
+
 window.logoutUser = async function() {
   const { error } = await supabase.auth.signOut();
 
   if (error) {
     return showMessage(error.message);
   }
-  window.submitDepositRequest = async function() {
+
+  showWelcome();
+  closeModal();
+};
+
+window.submitDepositRequest = async function() {
   const amount = Number(document.getElementById("depositAmount").value);
   const method = document.getElementById("depositMethod").value;
   const reference = document.getElementById("depositReference").value.trim();
@@ -914,9 +920,6 @@ window.logoutUser = async function() {
   );
 };
 
-  showWelcome();
-  closeModal();
-};
 
 
 
