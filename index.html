@@ -426,6 +426,9 @@ margin:12px 0;
       <button class="action" onclick="openSection('Team')">
         <span class="symbol">☷</span>Team
       </button>
+      <button class="action" onclick="openSection('Investment')">
+  <span class="symbol">☀</span>My Investments
+      </button>
     </div>
   </header>
 
@@ -858,27 +861,69 @@ window.logoutUser = async function() {
   closeModal();
 };
 
-window.openSection = function(section) {
+
+window.openSection = async function(section) {
   if (!currentUser) {
     return window.showAuth("login");
   }
 
-  let message = "This section will be connected after the secure backend is ready.";
-
   if (section === "Investment") {
-    message = "Investment processing is not enabled yet. Your wallet will not be charged.";
-  } else if (section === "Add Funds") {
-    message = "Deposit requests will be connected next.";
-  } else if (section === "Withdraw") {
-    message = "Withdrawal requests will be connected next.";
-  } else if (section === "Team") {
-    message = "Referral and team features will be connected next.";
-  } else if (section === "Statement") {
-    message = "Your wallet transaction statement will be connected next.";
-  }
+    openModal("My Investments", "<p>Loading your investments...</p>");
 
-  openModal(section, `<p>${message}</p>`);
+    const { data, error } = await supabase
+      .from("investments")
+      .select(`
+        id,
+        amount_paid,
+        daily_profit,
+        duration_days,
+        total_profit_paid,
+        start_date,
+        end_date,
+        status,
+        solar_packages(package_name)
+      `)
+      .eq("user_id", currentUser.id)
+      .order("id", { ascending: false });
+
+    if (error) {
+      document.getElementById("modalContent").innerHTML =
+        "<p>Could not load investments. Please try again.</p>";
+      console.error(error);
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      document.getElementById("modalContent").innerHTML =
+        "<p>You have no investments yet.</p>";
+      return;
+    }
+
+    document.getElementById("modalContent").innerHTML = data.map(item => `
+      <div style="background:#e0edc4;padding:14px;margin:12px 0;border-radius:15px;text-align:left;color:#173b18">
+        <h3>${escapeText(item.solar_packages?.package_name || "Solar Package")}</h3>
+        <p>Amount invested: <strong>${money(item.amount_paid)} UGX</strong></p>
+        <p>Daily return: <strong>${money(item.daily_profit)} UGX</strong></p>
+        <p>Profit received: <strong>${money(item.total_profit_paid)} UGX</strong></p>
+        <p>Duration: <strong>${item.duration_days} days</strong></p>
+        <p>Start date: ${new Date(item.start_date).toLocaleDateString()}</p>
+        <p>End date: ${new Date(item.end_date).toLocaleDateString()}</p>
+        <p>Status: <strong>${escapeText(item.status)}</strong></p>
+      </div>
+    `).join("");
+
+  } else {
+    let message = "This section will be connected next.";
+
+    if (section === "Add Funds") message = "Deposit requests will be connected next.";
+    if (section === "Withdraw") message = "Withdrawal requests will be connected next.";
+    if (section === "Team") message = "Referral and team features will be connected next.";
+    if (section === "Statement") message = "Your wallet statement will be connected next.";
+
+    openModal(section, `<p>${message}</p>`);
+  }
 };
+
 
 window.navigate = function(page, element) {
   if (!currentUser) {
