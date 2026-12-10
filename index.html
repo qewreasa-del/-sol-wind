@@ -655,7 +655,7 @@ async function loadUser(user) {
 
   const { data, error } = await supabase
     .from("profiles")
-    .select("username, phone, balance, role")
+    .select("username, phone, balance, role, referral_code")
     .eq("id", user.id)
     .single();
 
@@ -862,6 +862,7 @@ window.logoutUser = async function() {
 };
 
 
+
 window.openSection = async function(section) {
   if (!currentUser) {
     return window.showAuth("login");
@@ -887,10 +888,9 @@ window.openSection = async function(section) {
       .order("id", { ascending: false });
 
     if (error) {
-  document.getElementById("modalContent").innerHTML =
-    "<p style='color:red'>" + escapeText(error.message) + "</p>";
-  console.error("Investment error:", error);
-  return;
+      document.getElementById("modalContent").innerHTML =
+        "<p style='color:red'>" + escapeText(error.message) + "</p>";
+      return;
     }
 
     if (!data || data.length === 0) {
@@ -912,17 +912,100 @@ window.openSection = async function(section) {
       </div>
     `).join("");
 
+  } else if (section === "Team") {
+
+    openModal("My Referral Team", "<p>Loading your team...</p>");
+
+    const { data, error } = await supabase.rpc("get_solwind_team");
+
+    if (error) {
+      document.getElementById("modalContent").innerHTML =
+        "<p style='color:red'>Team error: " +
+        escapeText(error.message) + "</p>";
+      return;
+    }
+
+    window.solwindTeamData = data || [];
+
+    const levels = [
+      { number: 1, name: "Level 1", rate: "40%" },
+      { number: 2, name: "Level 2", rate: "2%" },
+      { number: 3, name: "Level 3", rate: "1%" }
+    ];
+
+    document.getElementById("modalContent").innerHTML = `
+      <div style="background:#e0edc4;padding:15px;border-radius:15px;color:#173b18">
+        <h3>My Referral Team</h3>
+        <p>Total team members:
+          <strong>${window.solwindTeamData.length}</strong>
+        </p>
+      </div>
+
+      ${levels.map(level => {
+        const count = window.solwindTeamData.filter(
+          member => Number(member.level) === level.number
+        ).length;
+
+        return `
+          <div style="background:#fff9dc;padding:15px;margin:12px 0;border-radius:15px;text-align:left;color:#173b18">
+            <h3>${level.name}</h3>
+            <p>Members: <strong>${count}</strong></p>
+            <p>Commission rate: <strong>${level.rate}</strong></p>
+            <button onclick="window.showSolwindTeamLevel(${level.number})"
+              style="background:#087c16;color:white;border:0;padding:11px 20px;border-radius:10px;font-weight:bold">
+              View Members
+            </button>
+          </div>
+        `;
+      }).join("")}
+    `;
+
   } else {
     let message = "This section will be connected next.";
 
     if (section === "Add Funds") message = "Deposit requests will be connected next.";
     if (section === "Withdraw") message = "Withdrawal requests will be connected next.";
-    if (section === "Team") message = "Referral and team features will be connected next.";
     if (section === "Statement") message = "Your wallet statement will be connected next.";
 
     openModal(section, `<p>${message}</p>`);
   }
 };
+
+
+window.showSolwindTeamLevel = function(level) {
+  const members = (window.solwindTeamData || []).filter(
+    member => Number(member.level) === Number(level)
+  );
+
+  const title = "Level " + level + " Members";
+
+  if (!members.length) {
+    document.getElementById("modalContent").innerHTML = `
+      <h3>${title}</h3>
+      <p>No members in this level yet.</p>
+      <button onclick="window.openSection('Team')">Back to Team</button>
+    `;
+    return;
+  }
+
+  document.getElementById("modalContent").innerHTML = `
+    <h3>${title}</h3>
+    <p>Total members: <strong>${members.length}</strong></p>
+
+    ${members.map(member => `
+      <div style="background:#e0edc4;padding:12px;margin:10px 0;border-radius:12px;text-align:left;color:#173b18">
+        <strong>${escapeText(member.username)}</strong>
+        <p>Joined: ${new Date(member.joined_at).toLocaleDateString()}</p>
+      </div>
+    `).join("")}
+
+    <button onclick="window.openSection('Team')"
+      style="background:#087c16;color:white;border:0;padding:11px 20px;border-radius:10px">
+      Back to Team
+    </button>
+  `;
+};
+
 
 
 window.navigate = function(page, element) {
