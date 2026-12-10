@@ -1375,18 +1375,78 @@ window.openSection = async function(section) {
     </div>
   `);
 
+  
   } else if (section === "Statement") {
     openModal("Wallet Statement", `
-      <div style="background:linear-gradient(135deg,#075b12,#168b20);padding:18px;border-radius:16px;color:white;text-align:left">
+      <div style="background:linear-gradient(135deg,#075b12,#168b17);padding:18px;border-radius:16px;color:white;text-align:left">
         <h3 style="color:#ffdc35">📊 Wallet Statement</h3>
         <p style="font-size:13px">Track your SOL WIND wallet activity.</p>
       </div>
-      <div style="background:#e0edc4;padding:20px;border-radius:15px;margin-top:12px">
-        <h3>Transaction History</h3>
-        <p>Your deposits, withdrawals, purchases and daily returns will appear here.</p>
-        <p>Transaction history display is not connected yet.</p>
+      <div id="walletHistory" style="margin-top:12px;text-align:left">
+        <p style="padding:20px">Loading transactions...</p>
       </div>
     `);
+
+    const { data, error } = await supabase
+      .from("wallet_transactions")
+      .select("id,type,amount,reference,status,description,created_at")
+      .eq("user_id", currentUser.id)
+      .order("created_at", { ascending: false })
+      .limit(100);
+
+    const history = document.getElementById("walletHistory");
+    if (!history) return;
+
+    if (error) {
+      history.innerHTML = `
+        <p style="color:#bd2525;padding:15px">
+          Could not load transactions: ${escapeText(error.message)}
+        </p>
+      `;
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      history.innerHTML = `
+        <div style="background:#e0edc4;padding:20px;border-radius:15px">
+          <h3>Transaction History</h3>
+          <p>No wallet transactions found yet.</p>
+        </div>
+      `;
+      return;
+    }
+
+    history.innerHTML = `
+      <h3 style="margin:12px 0">Transaction History (${data.length})</h3>
+      ${data.map(item => {
+        const type = String(item.type || "transaction");
+        const positive = ["deposit","profit","commission","refund","exchange"].includes(type.toLowerCase());
+
+        return `
+          <div style="background:#fff9dc;border:1px solid #d5dfc5;padding:14px;border-radius:14px;margin:10px 0">
+            <div style="display:flex;justify-content:space-between;gap:8px">
+              <strong>${escapeText(type.toUpperCase())}</strong>
+              <strong style="color:${positive ? '#087c16' : '#bd2525'}">
+                ${positive ? '+' : '-'}${money(item.amount)} UGX
+              </strong>
+            </div>
+            <p style="font-size:13px;margin-top:8px">
+              ${escapeText(item.description || "Wallet transaction")}
+            </p>
+            <p style="font-size:12px;margin-top:5px">
+              Status: ${escapeText(item.status || "Unknown")}
+            </p>
+            <p style="font-size:12px;margin-top:5px;word-break:break-all">
+              Reference: ${escapeText(item.reference || "—")}
+            </p>
+            <p style="font-size:12px;margin-top:5px;color:#66745b">
+              ${item.created_at ? new Date(item.created_at).toLocaleString() : "Date unavailable"}
+            </p>
+          </div>
+        `;
+      }).join("")}
+    `;
+
 
   } else if (section === "Profile") {
     window.openProfile();
