@@ -1,0 +1,491 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#edf0df">
+<title>SOL WIND Dashboard</title>
+
+<style>
+:root{
+--green:#a9ce78;
+--dark:#579b56;
+--cream:#edf0df;
+--light:#dcebc1;
+--text:#202321;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+font-family:Arial,sans-serif;
+background:var(--cream);
+color:var(--text);
+padding-bottom:100px;
+}
+
+/* HEADER */
+.hero{
+min-height:310px;
+padding:35px 24px 25px;
+border-radius:0 0 60px 60px;
+background:
+linear-gradient(90deg,rgba(240,238,221,.96),rgba(240,238,221,.25)),
+url("https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=900")
+center/cover;
+}
+.top{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:10px;
+}
+.logo{
+display:flex;
+align-items:center;
+gap:7px;
+font-size:19px;
+font-weight:bold;
+white-space:nowrap;
+}
+.logo-icon{
+width:47px;height:47px;
+border-radius:50%;
+background:#168b45;
+color:white;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:22px;
+font-weight:900;
+}
+.balance{font-size:16px;font-weight:bold}
+.balance strong{
+display:block;
+font-size:24px;
+margin-top:5px;
+white-space:nowrap;
+}
+.circle{
+width:85px;height:85px;
+border-radius:50%;
+background:#68ae70;
+color:white;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:48px;
+}
+.actions{
+display:flex;
+justify-content:space-between;
+margin-top:35px;
+}
+.action{
+background:none;
+border:0;
+text-align:center;
+font-size:21px;
+color:black;
+cursor:pointer;
+}
+.action .symbol{
+display:block;
+font-size:47px;
+height:60px;
+}
+.action span:last-child{font-weight:500}
+
+/* ANNOUNCEMENT */
+.announcement{
+margin:18px 5%;
+padding:17px 12px;
+background:#e0edc4;
+border-radius:25px;
+overflow:hidden;
+white-space:nowrap;
+font-size:16px;
+}
+.announcement p{
+display:inline-block;
+animation:move 18s linear infinite;
+}
+@keyframes move{
+from{transform:translateX(100%)}
+to{transform:translateX(-100%)}
+}
+
+/* PRODUCTS */
+.section-title{
+font-size:29px;
+font-weight:800;
+margin:35px 5% 25px;
+}
+.products{padding:0 20px}
+.product-card{
+background:rgba(255,255,255,.15);
+border:1px solid #d1d3c8;
+border-radius:22px;
+padding:15px;
+margin-bottom:25px;
+box-shadow:0 10px 22px rgba(0,0,0,.08);
+}
+.product-title{
+text-align:center;
+font-size:26px;
+font-weight:800;
+margin-bottom:27px;
+}
+.product-content{
+display:grid;
+grid-template-columns:36% 64%;
+align-items:center;
+}
+.product-image{
+width:100%;
+height:190px;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+.product-image img{
+width:100%;
+height:100%;
+object-fit:contain;
+}
+.product-info{
+background:#d6e9b9;
+border:1px solid #b5cd98;
+border-radius:22px;
+padding:21px 13px;
+box-shadow:0 5px 12px rgba(0,0,0,.08);
+}
+.info-row{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:4px;
+margin-bottom:19px;
+font-size:16px;
+}
+.info-row:last-child{margin-bottom:0}
+.info-row span{color:#78827d;font-size:18px}
+.info-row strong{
+font-size:16px;
+text-align:right;
+white-space:nowrap;
+}
+.invest-btn{
+width:64%;
+margin-left:36%;
+margin-top:25px;
+border:none;
+background:var(--green);
+color:white;
+padding:18px 8px;
+border-radius:35px;
+font-size:19px;
+font-weight:bold;
+cursor:pointer;
+}
+
+/* BOTTOM MENU */
+.bottom-nav{
+position:fixed;
+bottom:0;left:0;
+width:100%;
+background:#e0edc4;
+display:flex;
+justify-content:space-around;
+padding:14px 2px 17px;
+z-index:100;
+box-shadow:0 -3px 12px rgba(0,0,0,.06);
+}
+.nav-item{
+flex:1;
+text-align:center;
+color:#788078;
+font-size:14px;
+cursor:pointer;
+}
+.nav-icon{
+display:block;
+font-size:30px;
+margin-bottom:5px;
+}
+.nav-item.active{color:#4e9c56}
+
+/* POPUP */
+.modal{
+display:none;
+position:fixed;
+inset:0;
+background:rgba(0,0,0,.55);
+z-index:200;
+align-items:center;
+justify-content:center;
+padding:20px;
+}
+.modal-box{
+width:100%;
+max-width:380px;
+background:#f5f7e9;
+border-radius:22px;
+padding:25px;
+text-align:center;
+}
+.modal-box h2{margin-bottom:18px}
+.modal-box p{margin-bottom:18px;line-height:1.5}
+.modal-box button{
+border:0;
+border-radius:25px;
+background:#a9ce78;
+padding:13px 30px;
+font-size:17px;
+cursor:pointer;
+}
+@media(max-width:420px){
+.hero{padding:30px 17px 25px}
+.logo{font-size:15px}
+.logo-icon{width:40px;height:40px}
+.balance{font-size:14px}
+.balance strong{font-size:19px}
+.circle{width:65px;height:65px;font-size:38px}
+.products{padding:0 14px}
+.product-info{padding:17px 10px}
+.info-row span{font-size:16px}
+.info-row strong{font-size:14px}
+.product-image{height:170px}
+.nav-item{font-size:12px}
+.nav-icon{font-size:27px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="hero">
+
+<div class="top">
+
+<div class="logo">
+<div class="logo-icon">SW</div>
+<span>SOL WIND</span>
+</div>
+
+<div class="balance">
+Balance:
+<strong id="balance">0 UGX</strong>
+</div>
+
+<div class="circle">↙</div>
+
+</div>
+
+<div class="actions">
+
+<button class="action" onclick="openModal('Add Funds')">
+<span class="symbol">▣$</span>
+<span>Add Funds</span>
+</button>
+
+<button class="action" onclick="openModal('Withdraw')">
+<span class="symbol">⇄</span>
+<span>Withdraw</span>
+</button>
+
+<button class="action" onclick="openModal('Team')">
+<span class="symbol">☷</span>
+<span>Team</span>
+</button>
+
+</div>
+</header>
+
+<div class="announcement">
+<p>
+Welcome to SOL WIND! Powering excellence, innovation
+and reliable solar energy solutions.
+</p>
+</div>
+
+<h2 class="section-title">SOL WIND Turbines</h2>
+
+<div class="products">
+
+<div class="product-card">
+
+<h2 class="product-title">SOL WIND Inverter</h2>
+
+<div class="product-content">
+
+<div class="product-image">
+<img src="https://images.unsplash.com/photo-1497435334941-8c899ee9e8e9?w=400" alt="Solar inverter">
+</div>
+
+<div class="product-info">
+<div class="info-row">
+<span>Amount:</span><strong>FREE</strong>
+</div>
+<div class="info-row">
+<span>Daily Return:</span><strong>3,000 UGX</strong>
+</div>
+<div class="info-row">
+<span>Total Return:</span><strong>3,000 UGX</strong>
+</div>
+<div class="info-row">
+<span>Duration:</span><strong>1 Day</strong>
+</div>
+</div>
+
+</div>
+
+<button class="invest-btn" onclick="invest('SOL WIND Inverter')">
+Invest Now
+</button>
+
+</div>
+
+<div class="product-card">
+
+<h2 class="product-title">300W</h2>
+
+<div class="product-content">
+
+<div class="product-image">
+<img src="https://images.unsplash.com/photo-1509391366360-2e959784a276?w=400" alt="300W solar panel">
+</div>
+
+<div class="product-info">
+<div class="info-row">
+<span>Amount:</span><strong>20,000 UGX</strong>
+</div>
+<div class="info-row">
+<span>Daily Return:</span><strong>5,000 UGX</strong>
+</div>
+<div class="info-row">
+<span>Total Return:</span><strong>150,000 UGX</strong>
+</div>
+<div class="info-row">
+<span>Duration:</span><strong>30 Days</strong>
+</div>
+</div>
+
+</div>
+
+<button class="invest-btn" onclick="invest('300W')">
+Invest Now
+</button>
+
+</div>
+
+<div class="product-card">
+
+<h2 class="product-title">500W</h2>
+
+<div class="product-content">
+
+<div class="product-image">
+<img src="https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?w=400" alt="500W solar panel">
+</div>
+
+<div class="product-info">
+<div class="info-row">
+<span>Amount:</span><strong>50,000 UGX</strong>
+</div>
+<div class="info-row">
+<span>Daily Return:</span><strong>8,000 UGX</strong>
+</div>
+<div class="info-row">
+<span>Total Return:</span><strong>240,000 UGX</strong>
+</div>
+<div class="info-row">
+<span>Duration:</span><strong>30 Days</strong>
+</div>
+</div>
+
+</div>
+
+<button class="invest-btn" onclick="invest('500W')">
+Invest Now
+</button>
+
+</div>
+
+</div>
+
+<nav class="bottom-nav">
+
+<div class="nav-item active" onclick="navigate('Home',this)">
+<span class="nav-icon">⌂</span>Home
+</div>
+
+<div class="nav-item" onclick="navigate('Team',this)">
+<span class="nav-icon">▣</span>Team
+</div>
+
+<div class="nav-item" onclick="navigate('Turbines',this)">
+<span class="nav-icon">♧</span>Turbines
+</div>
+
+<div class="nav-item" onclick="navigate('Statement',this)">
+<span class="nav-icon">▤</span>Statement
+</div>
+
+<div class="nav-item" onclick="navigate('Profile',this)">
+<span class="nav-icon">♙</span>Profile
+</div>
+
+</nav>
+
+<div class="modal" id="modal">
+<div class="modal-box">
+<h2 id="modalTitle"></h2>
+<p id="modalText"></p>
+<button onclick="closeModal()">Close</button>
+</div>
+</div>
+
+<script>
+
+function openModal(title){
+document.getElementById("modalTitle").innerText=title;
+document.getElementById("modalText").innerText=
+"Welcome to SOL WIND. "+title+" section.";
+document.getElementById("modal").style.display="flex";
+}
+
+function closeModal(){
+document.getElementById("modal").style.display="none";
+}
+
+function invest(name){
+document.getElementById("modalTitle").innerText="Investment";
+document.getElementById("modalText").innerText=
+"You selected "+name+". Connect the investment system before processing purchases.";
+document.getElementById("modal").style.display="flex";
+}
+
+function navigate(page,element){
+
+document.querySelectorAll(".nav-item").forEach(item=>{
+item.classList.remove("active");
+});
+
+element.classList.add("active");
+
+if(page==="Home"){
+window.scrollTo({top:0,behavior:"smooth"});
+}
+else if(page==="Turbines"){
+document.querySelector(".section-title").scrollIntoView({behavior:"smooth"});
+}
+else{
+openModal(page);
+}
+
+}
+
+</script>
+
+</body>
+</html>
