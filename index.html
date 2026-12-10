@@ -774,11 +774,18 @@ function requireAdmin() {
     ? "process_solwind_deposit"
     : "process_solwind_withdrawal";
 
-  const { data, error } = await supabase.rpc(rpcName, {
-  p_request_id: requestId,
-  p_request_type: type,
-  p_decision: decision
-});
+  const rpcArgs = type === "deposit"
+  ? {
+      p_request_id: requestId,
+      p_request_type: type,
+      p_decision: decision
+    }
+  : {
+      p_request_id: requestId,
+      p_decision: decision
+    };
+
+const { data, error } = await supabase.rpc(rpcName, rpcArgs);
 
   if (error) {
     showMessage(error.message, "#bd2525");
