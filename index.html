@@ -932,10 +932,35 @@ window.openSection = async function(section) {
       { number: 2, name: "Level 2", rate: "2%" },
       { number: 3, name: "Level 3", rate: "1%" }
     ];
+    
+const myReferralCode = currentProfile?.referral_code || "";
+const myReferralLink = myReferralCode
+  ? "https://qewreasa-del.github.io/-sol-wind/?ref=" +
+    encodeURIComponent(myReferralCode)
+  : "";
 
-    document.getElementById("modalContent").innerHTML = `
+document.getElementById("modalContent").innerHTML = `
       <div style="background:#e0edc4;padding:15px;border-radius:15px;color:#173b18">
         <h3>My Referral Team</h3>
+
+        <p>Your Referral Code:</p>
+        <strong>${escapeText(myReferralCode || "Loading code...")}</strong>
+
+        <p>Your Invitation Link:</p>
+        <input id="myReferralLink" readonly
+          value="${escapeText(myReferralLink)}"
+          style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #087c16">
+
+        <button onclick="navigator.clipboard.writeText(document.getElementById('myReferralLink').value).then(()=>alert('Referral link copied!'))"
+          style="background:#087c16;color:white;border:0;padding:11px 18px;border-radius:10px;margin-top:10px">
+          Copy Referral Link
+        </button>
+
+        <p>Total team members:
+          <strong>${window.solwindTeamData.length}</strong>
+        </p>
+      </div>
+
         <p>Total team members:
           <strong>${window.solwindTeamData.length}</strong>
         </p>
