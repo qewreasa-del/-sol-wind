@@ -446,6 +446,19 @@ async function loadPackages() {
   ];
 
   list.innerHTML = "";
+    let freeClaimed = false;
+  let freeClaimCheckError = null;
+
+  if (currentUser) {
+    const { data: claim, error: claimError } = await supabase
+      .from("solar_free_claims")
+      .select("package_id")
+      .eq("user_id", currentUser.id)
+      .maybeSingle();
+
+    freeClaimCheckError = claimError;
+    freeClaimed = !!claim;
+  }
 
   data.forEach((pkg,index) => {
     const image = pkg.image_url || images[index % images.length];
@@ -494,14 +507,52 @@ async function loadPackages() {
 
     content.append(photoBox,info);
 
-    const invest = document.createElement("button");
-    invest.className = "invest-btn";
-    invest.textContent = "Invest Now";
-    invest.disabled = pkg.active !== true;
+    const isFree = Number(pkg.id) === 3;
+
+const invest = document.createElement("button");
+invest.className = "invest-btn";
+
+if (isFree && freeClaimed) {
+  invest.textContent = "🔒 CLAIMED";
+  invest.disabled = true;
+} else if (isFree && freeClaimCheckError) {
+  invest.textContent = "CHECK CLAIM";
+  invest.disabled = true;
+} else {
+  invest.textContent = isFree ? "GRAB NOW" : "Invest Now";
+  invest.disabled = pkg.active !== true;
+  }
 
     invest.addEventListener("click",async () => {
       if (!currentUser) return window.showAuth("login");
       if (pkg.active !== true) return;
+            if (isFree) {
+        invest.disabled = true;
+        invest.textContent = "Claiming...";
+
+        try {
+          const { data, error } = await supabase.rpc(
+            "claim_solar_free_reward",
+            { p_package_id: 3 }
+          );
+
+          if (error) throw error;
+
+          currentProfile.balance = Number(data.balance);
+
+          document.getElementById("balance").textContent =
+            money(data.balance) + " UGX";
+
+          alert("Congratulations! UGX 3,000 has been added to your wallet.");
+
+          await loadPackages();
+        } catch (error) {
+          alert(error.message || "Free reward claim failed.");
+          await loadPackages();
+        }
+
+        return;
+            }
 
       if (!confirm("Buy " + pkg.package_name + " for " +
         (price === 0 ? "FREE" : money(price) + " UGX") + "?")) return;
