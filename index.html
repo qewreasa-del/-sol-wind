@@ -285,13 +285,13 @@ maximumFractionDigits: 2
 });
 
 function escapeText(value) {
-return String(value ?? "").replace(/[&<>"']/g, char => ({
-"&":"&",
-"<":"<",
-">":">",
-'"':""",
-"'":"'"
-}[char]));
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  }[char]));
 }
 
 function showDashboard(){
@@ -328,11 +328,37 @@ document.getElementById("modal").style.display = "none";
 };
 
 window.showAuth = function(mode) {
-if (mode === "register") {
-openModal("Create SOL WIND Account",     <input id="authUsername" placeholder="Choose username" autocomplete="username">     <input id="authPhone" placeholder="Phone number (include country code)" type="tel">     <input id="authPassword" placeholder="Create password" type="password" autocomplete="new-password">     <input id="authConfirm" placeholder="Confirm password" type="password" autocomplete="new-password">     <button onclick="registerUser()">Create Account</button>     <p><button class="switch" onclick="showAuth('login')">Already registered? Login</button></p>     <p class="notice">No SMS OTP is used.</p>    );
-} else {
-openModal("SOL WIND Login",     <input id="authUsername" placeholder="Username" autocomplete="username">     <input id="authPassword" placeholder="Password" type="password" autocomplete="current-password">     <button onclick="loginUser()">Login</button>     <p><button class="switch" onclick="showAuth('register')">New user? Register</button></p>    );
-}
+  if (mode === "register") {
+    openModal("Create SOL WIND Account", `
+      <input id="authUsername" placeholder="Choose username" autocomplete="username">
+      <input id="authPhone" placeholder="Phone number (include country code)" type="tel">
+      <input id="authPassword" placeholder="Create password" type="password" autocomplete="new-password">
+      <input id="authConfirm" placeholder="Confirm password" type="password" autocomplete="new-password">
+
+      <button onclick="registerUser()">Create Account</button>
+
+      <p>
+        <button class="switch" onclick="showAuth('login')">
+          Already registered? Login
+        </button>
+      </p>
+
+      <p class="notice">No SMS OTP is used.</p>
+    `);
+  } else {
+    openModal("SOL WIND Login", `
+      <input id="authUsername" placeholder="Username" autocomplete="username">
+      <input id="authPassword" placeholder="Password" type="password" autocomplete="current-password">
+
+      <button onclick="loginUser()">Login</button>
+
+      <p>
+        <button class="switch" onclick="showAuth('register')">
+          New user? Register
+        </button>
+      </p>
+    `);
+  }
 };
 
 function usernameEmail(username) {
