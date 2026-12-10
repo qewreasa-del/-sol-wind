@@ -164,6 +164,10 @@ font-size:35px;cursor:pointer;
     <button class="action" onclick="openSection('Withdraw')"><span class="symbol">⇄</span>Withdraw</button>
     <button class="action" onclick="openSection('Team')"><span class="symbol">☷</span>Team</button>
     <button class="action" onclick="openSection('Investment')"><span class="symbol">☀</span>My Investments</button>
+    <button class="action" onclick="openNotifications()">
+  <span class="symbol">🔔</span>
+  Notifications
+    </button>
     <button class="action" id="adminAction" onclick="openAdminPanel()"><span class="symbol">⚙</span>Admin</button>
   </div>
 </header>
@@ -655,6 +659,75 @@ function requireAdmin() {
   }
   return true;
 }
+  window.processAdminRequest = async function(type, requestId, decision) {
+  if (!requireAdmin()) return;
+
+  if (!["deposit", "withdrawal"].includes(type)) return;
+  if (!["approved", "rejected"].includes(decision)) return;
+
+  const label = type === "deposit" ? "deposit" : "withdrawal";
+
+  if (!confirm("Are you sure you want to " + decision + " this " + label + "?")) {
+    return;
+  }
+
+  const rpcName = type === "deposit"
+    ? "process_solwind_deposit"
+    : "process_solwind_withdrawal";
+
+  const { data, error } = await supabase.rpc(rpcName, {
+    p_request_id: requestId,
+    p_decision: decision
+  });
+
+  if (error) {
+    showMessage(error.message, "#bd2525");
+    return;
+  }
+
+  if (type === "deposit") {
+    await window.showAdminDeposits();
+  } else {
+    await window.showAdminWithdrawals();
+  }
+
+  showMessage(data || (label + " " + decision + " successfully"), "#087c16");
+};
+  window.openNotifications = async function() {
+  if (!currentUser) {
+    window.showAuth("login");
+    return;
+  }
+
+  openModal("🔔 My Notifications", "<p>Loading notifications...</p>");
+
+  const { data, error } = await supabase
+    .from("notifications")
+    .select("id,title,message,is_read,created_at")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  if (error) {
+    document.getElementById("modalContent").innerHTML =
+      "<p>Could not load notifications: " + escapeText(error.message) + "</p>";
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    document.getElementById("modalContent").innerHTML =
+      "<p>You have no notifications yet.</p>";
+    return;
+  }
+
+  document.getElementById("modalContent").innerHTML = data.map(item => `
+    <div class="pending-item" style="background:${item.is_read ? '#fff' : '#e0edc4'};margin-bottom:10px">
+      <strong>${escapeText(item.title)}</strong>
+      <p>${escapeText(item.message)}</p>
+      <small>${new Date(item.created_at).toLocaleString()}</small>
+    </div>
+  `).join("");
+};
 
 /* ADMIN DASHBOARD */
 window.openAdminPanel = async function() {
@@ -776,7 +849,12 @@ window.showAdminDeposits = async function() {
           <p>Transaction ID: ${escapeText(item.payment_reference)}</p>
           <p>Status: ${escapeText(item.status)}</p>
           <p>Request ID: ${escapeText(item.id)}</p>
-        </div>
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+  <button onclick="processAdminRequest('deposit','${item.id}','approved')"
+    style="background:#087c16">✓ Approve</button>
+  <button onclick="processAdminRequest('deposit','${item.id}','rejected')"
+    style="background:#bd2525">✕ Reject</button>
+</div>
       `;
     }).join("")}
     <button onclick="openAdminPanel()">Back to Admin</button>
@@ -838,7 +916,12 @@ window.showAdminWithdrawals = async function() {
           <p>Payment number: ${escapeText(item.payment_details)}</p>
           <p>Status: ${escapeText(item.status)}</p>
           <p>Request ID: ${escapeText(item.id)}</p>
-        </div>
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+  <button onclick="processAdminRequest('withdrawal','${item.id}','approved')"
+    style="background:#087c16">✓ Approve</button>
+  <button onclick="processAdminRequest('withdrawal','${item.id}','rejected')"
+    style="background:#bd2525">✕ Reject</button>
+</div>
       `;
     }).join("")}
     <button onclick="openAdminPanel()">Back to Admin</button>
