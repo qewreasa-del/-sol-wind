@@ -763,9 +763,9 @@ const rows = [
     content.append(photoBox, info);
 
     const invest = document.createElement("button");
-    invest.className = "invest-btn";
-    invest.textContent = active ? "Invest Now" : "Coming Soon";
-    invest.disabled = !active;
+invest.className = "invest-btn";
+invest.textContent = "Invest Now";
+invest.disabled = false;
 
     invest.addEventListener("click", async () => {
   if (!currentUser) {
