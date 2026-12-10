@@ -833,10 +833,17 @@ window.openProfile = function() {
   }
 
   openModal("My Profile", `
-    <p><strong>Username:</strong> ${escapeText(currentProfile.username)}</p>
-    <p><strong>Phone:</strong> ${escapeText(currentProfile.phone)}</p>
-    <p><strong>Balance:</strong> ${money(currentProfile.balance)} UGX</p>
-    <button onclick="logoutUser()">Logout</button>
+    <div style="background:#e0edc4;padding:18px;border-radius:18px;color:#173b18">
+      <div style="font-size:45px">♙</div>
+      <h3>${escapeText(currentProfile.username)}</h3>
+      <p><strong>Phone:</strong><br>${escapeText(currentProfile.phone)}</p>
+      <p><strong>Wallet Balance:</strong><br>${money(currentProfile.balance)} UGX</p>
+
+      <button onclick="logoutUser()"
+        style="width:100%;background:#b3261e;color:white;padding:15px;border-radius:25px;font-weight:bold">
+        ↪ LOG OUT
+      </button>
+    </div>
   `);
 };
 
