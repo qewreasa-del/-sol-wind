@@ -1,1 +1,877 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#168b20">
+<title>SOL WIND</title>
+
+<style>
+:root{
+--green:#087c16;--green2:#21c900;--dark:#075b12;
+--cream:#fff9dc;--pale:#edf0df;--gold:#ffdc35;
+--light:#dcebc1;--text:#173b18;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+font-family:Arial,sans-serif;
+background:var(--pale);
+color:var(--text);
+padding-bottom:100px;
+}
+button,input{font-family:inherit}
+button{cursor:pointer}
+
+/* WELCOME SCREEN */
+#welcomeScreen{
+min-height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:22px;
+background:
+linear-gradient(135deg,rgba(255,249,220,.94),rgba(220,235,193,.88)),
+url("https://images.unsplash.com/photo-1509391366360-2e959784a276?w=1200") center/cover;
+}
+.welcome-card{
+width:100%;
+max-width:420px;
+background:var(--cream);
+border:2px solid #b5d38c;
+border-radius:30px;
+padding:30px 22px;
+text-align:center;
+box-shadow:0 12px 35px #0002;
+}
+.welcome-logo{
+width:85px;height:85px;
+border-radius:50%;
+background:linear-gradient(135deg,var(--green),var(--green2));
+color:white;
+display:grid;
+place-items:center;
+font-size:30px;
+font-weight:900;
+margin:0 auto 15px;
+border:5px solid #b9db8d;
+}
+.welcome-card h1{
+font-size:30px;
+color:var(--dark);
+margin-bottom:10px;
+}
+.welcome-card .tagline{
+font-size:14px;
+line-height:1.6;
+color:#526b51;
+margin-bottom:25px;
+}
+.welcome-button{
+width:100%;
+border:0;
+border-radius:30px;
+padding:15px;
+margin:7px 0;
+background:linear-gradient(90deg,#087c16,#21c900);
+color:white;
+font-size:17px;
+font-weight:900;
+}
+.welcome-button.secondary{
+background:var(--cream);
+color:var(--green);
+border:2px solid var(--green);
+}
+.welcome-footer{
+font-size:12px;
+color:#718064;
+margin-top:20px;
+}
+
+/* DASHBOARD */
+#dashboard{display:none}
+.hero{
+min-height:285px;
+padding:25px 16px 20px;
+border-radius:0 0 40px 40px;
+background:
+linear-gradient(90deg,rgba(255,249,220,.94),rgba(255,249,220,.35)),
+url("https://images.unsplash.com/photo-1509391366360-2e959784a276?w=1200") center/cover;
+}
+.top{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:8px;
+}
+.logo{
+display:flex;
+align-items:center;
+gap:7px;
+font-size:18px;
+font-weight:900;
+color:var(--dark);
+}
+.logo-icon{
+width:45px;height:45px;
+border-radius:50%;
+background:#168b25;
+color:white;
+display:grid;
+place-items:center;
+font-size:18px;
+}
+.balance{
+font-size:14px;
+font-weight:bold;
+color:#111;
+}
+.balance strong{
+display:block;
+font-size:20px;
+margin-top:5px;
+white-space:nowrap;
+}
+.circle{
+width:65px;height:65px;
+border-radius:50%;
+background:#178d26;
+border:6px solid #70bd53;
+color:white;
+display:grid;
+place-items:center;
+font-size:35px;
+cursor:pointer;
+}
+.actions{
+display:flex;
+justify-content:space-around;
+margin-top:20px;
+padding:13px 5px;
+background:var(--cream);
+border-radius:25px;
+box-shadow:0 5px 15px #0002;
+}
+.action{
+flex:1;
+background:none;
+border:0;
+text-align:center;
+font-size:15px;
+color:#111;
+font-weight:bold;
+}
+.action .symbol{
+display:block;
+font-size:35px;
+height:43px;
+color:var(--green);
+}
+.announcement{
+margin:17px 5%;
+padding:14px;
+background:var(--light);
+border-radius:25px;
+overflow:hidden;
+white-space:nowrap;
+}
+.announcement p{
+display:inline-block;
+animation:move 18s linear infinite;
+}
+@keyframes move{
+from{transform:translateX(100%)}
+to{transform:translateX(-100%)}
+}
+.section-title{
+font-size:25px;
+font-weight:900;
+margin:28px 5% 20px;
+}
+.products{padding:0 14px}
+.product-card{
+background:var(--cream);
+border:2px solid #d9dfc7;
+border-radius:25px;
+padding:12px;
+margin-bottom:22px;
+box-shadow:0 8px 20px #0002;
+}
+.product-title{
+text-align:center;
+background:linear-gradient(90deg,#087c16,#32d500);
+color:white;
+font-size:21px;
+font-weight:900;
+padding:10px;
+border-radius:30px;
+margin:0 5% 14px;
+}
+.product-content{
+display:grid;
+grid-template-columns:38% 62%;
+align-items:center;
+}
+.product-image{
+width:100%;
+height:175px;
+border-radius:16px;
+overflow:hidden;
+}
+.product-image img{
+width:100%;
+height:100%;
+object-fit:cover;
+}
+.product-info{
+background:#e0edc4;
+border:1px solid #bfd39e;
+border-radius:20px;
+padding:15px 9px;
+}
+.info-row{
+display:flex;
+justify-content:space-between;
+gap:4px;
+margin-bottom:14px;
+font-size:13px;
+}
+.info-row:last-child{margin-bottom:0}
+.info-row span{color:#526b51}
+.info-row strong{
+text-align:right;
+white-space:nowrap;
+color:#173b18;
+}
+.invest-btn{
+width:62%;
+margin:17px 0 0 38%;
+border:0;
+background:linear-gradient(90deg,#0b9e15,#32d500);
+color:white;
+padding:14px 4px;
+border-radius:35px;
+font-size:16px;
+font-weight:900;
+}
+.invest-btn:disabled{
+background:#999;
+cursor:not-allowed;
+}
+.status{
+text-align:center;
+font-size:12px;
+color:#8a5d00;
+margin-top:8px;
+}
+.bottom-nav{
+position:fixed;
+bottom:0;
+left:0;
+width:100%;
+background:linear-gradient(90deg,#075b12,#159e17);
+display:flex;
+justify-content:space-around;
+padding:10px 2px 13px;
+z-index:100;
+}
+.nav-item{
+flex:1;
+text-align:center;
+color:white;
+font-size:12px;
+cursor:pointer;
+}
+.nav-icon{
+display:block;
+font-size:25px;
+margin-bottom:3px;
+}
+.nav-item.active{
+color:#ffe52f;
+font-weight:bold;
+}
+
+/* MODAL */
+.modal{
+display:none;
+position:fixed;
+inset:0;
+background:#0009;
+z-index:200;
+align-items:center;
+justify-content:center;
+padding:16px;
+}
+.modal-box{
+width:100%;
+max-width:390px;
+max-height:90vh;
+overflow:auto;
+background:var(--cream);
+border:2px solid #a9ce78;
+border-radius:24px;
+padding:22px;
+text-align:center;
+}
+.modal-box h2{
+color:var(--green);
+margin-bottom:15px;
+}
+.modal-box p{line-height:1.5;margin-bottom:14px}
+.modal-box input{
+width:100%;
+padding:14px;
+margin:7px 0;
+border:1px solid #a9c28a;
+border-radius:12px;
+font-size:16px;
+background:white;
+}
+.modal-box button{
+border:0;
+border-radius:25px;
+background:var(--green);
+color:white;
+padding:13px 22px;
+font-size:16px;
+font-weight:bold;
+margin:5px;
+}
+.modal-box button:disabled{opacity:.6}
+.modal-box .secondary{background:#777}
+.modal-box .message{
+font-size:14px;
+min-height:20px;
+margin:10px 0;
+color:#9b2424;
+}
+.modal-box .switch{
+background:transparent;
+color:var(--green);
+text-decoration:underline;
+}
+.notice{
+font-size:12px;
+color:#6c6c56;
+margin:12px 0;
+}
+
+@media(max-width:420px){
+.logo{font-size:15px}
+.logo-icon{width:40px;height:40px}
+.balance strong{font-size:17px}
+.circle{width:58px;height:58px;font-size:30px}
+.product-image{height:155px}
+.product-info{padding:12px 7px}
+.info-row{font-size:12px;margin-bottom:12px}
+.product-title{font-size:19px}
+.nav-item{font-size:11px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- FIRST SCREEN: LOGIN OR REGISTER -->
+<section id="welcomeScreen">
+  <div class="welcome-card">
+    <div class="welcome-logo">SW</div>
+    <h1>SOL WIND</h1>
+    <p class="tagline">
+      Welcome to SOL WIND.<br>
+      Powering excellence, innovation and reliable solar energy solutions.
+    </p>
+
+    <button class="welcome-button" onclick="showAuth('login')">
+      LOGIN
+    </button>
+
+    <button class="welcome-button secondary" onclick="showAuth('register')">
+      CREATE ACCOUNT
+    </button>
+
+    <p class="welcome-footer">
+      SOL WIND · Solar Energy Platform
+    </p>
+  </div>
+</section>
+
+<!-- DASHBOARD: HIDDEN UNTIL LOGIN -->
+<div id="dashboard">
+
+  <header class="hero">
+    <div class="top">
+      <div class="logo">
+        <div class="logo-icon">SW</div>
+        <span>SOL WIND</span>
+      </div>
+
+      <div class="balance">
+        Balance:
+        <strong id="balance">0 UGX</strong>
+      </div>
+
+      <div class="circle" onclick="openProfile()">♙</div>
+    </div>
+
+    <div class="actions">
+      <button class="action" onclick="openSection('Add Funds')">
+        <span class="symbol">▣$</span>Add Funds
+      </button>
+      <button class="action" onclick="openSection('Withdraw')">
+        <span class="symbol">⇄</span>Withdraw
+      </button>
+      <button class="action" onclick="openSection('Team')">
+        <span class="symbol">☷</span>Team
+      </button>
+    </div>
+  </header>
+
+  <div class="announcement">
+    <p>Welcome to SOL WIND! Powering excellence, innovation and reliable solar energy solutions.</p>
+  </div>
+
+  <h2 class="section-title">SOL WIND Solar Products</h2>
+
+  <div class="products" id="productList">
+    <p style="text-align:center;padding:25px">
+      Loading solar packages...
+    </p>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="nav-item active" onclick="navigate('Home',this)">
+      <span class="nav-icon">⌂</span>Home
+    </div>
+    <div class="nav-item" onclick="navigate('Team',this)">
+      <span class="nav-icon">♧</span>Team
+    </div>
+    <div class="nav-item" onclick="navigate('Solar',this)">
+      <span class="nav-icon">☀</span>Solar
+    </div>
+    <div class="nav-item" onclick="navigate('Statement',this)">
+      <span class="nav-icon">▤</span>Statement
+    </div>
+    <div class="nav-item" onclick="navigate('Profile',this)">
+      <span class="nav-icon">♙</span>Profile
+    </div>
+  </nav>
+
+</div>
+
+<!-- POPUP -->
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <h2 id="modalTitle">SOL WIND</h2>
+    <div id="modalContent"></div>
+    <div class="message" id="modalMessage"></div>
+    <button class="secondary" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const SUPABASE_URL = "https://unhorbumqicxpfeqzajy.supabase.co";
+const SUPABASE_KEY = "sb_publishable_glxNfXNr5PF_47PLVij_Cw_miVQkEqU";
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+let currentProfile = null;
+
+const money = value =>
+  Number(value || 0).toLocaleString("en-UG", {
+    maximumFractionDigits: 2
+  });
+
+function showDashboard(){
+  document.getElementById("welcomeScreen").style.display = "none";
+  document.getElementById("dashboard").style.display = "block";
+  document.body.style.paddingBottom = "100px";
+}
+
+function showWelcome(){
+  currentUser = null;
+  currentProfile = null;
+
+  document.getElementById("dashboard").style.display = "none";
+  document.getElementById("welcomeScreen").style.display = "flex";
+  document.getElementById("balance").textContent = "0 UGX";
+  document.body.style.paddingBottom = "0";
+}
+
+function showMessage(message, color) {
+  const el = document.getElementById("modalMessage");
+  el.textContent = message || "";
+  if (color) el.style.color = color;
+}
+
+function openModal(title, content) {
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalContent").innerHTML = content;
+  showMessage("");
+  document.getElementById("modal").style.display = "flex";
+}
+
+window.closeModal = function() {
+  document.getElementById("modal").style.display = "none";
+};
+
+window.showAuth = function(mode) {
+  if (mode === "register") {
+    openModal("Create SOL WIND Account", `
+      <input id="authUsername" placeholder="Choose username" autocomplete="username">
+      <input id="authPhone" placeholder="Phone number (include country code)" type="tel">
+      <input id="authPassword" placeholder="Create password" type="password" autocomplete="new-password">
+      <input id="authConfirm" placeholder="Confirm password" type="password" autocomplete="new-password">
+      <button onclick="registerUser()">Create Account</button>
+      <p>
+        <button class="switch" onclick="showAuth('login')">
+          Already registered? Login
+        </button>
+      </p>
+      <p class="notice">No SMS OTP is used.</p>
+    `);
+  } else {
+    openModal("SOL WIND Login", `
+      <input id="authUsername" placeholder="Username" autocomplete="username">
+      <input id="authPassword" placeholder="Password" type="password" autocomplete="current-password">
+      <button onclick="loginUser()">Login</button>
+      <p>
+        <button class="switch" onclick="showAuth('register')">
+          New user? Register
+        </button>
+      </p>
+    `);
+  }
+};
+
+function usernameEmail(username) {
+  return username.trim().toLowerCase() + "@login.solwind.invalid";
+}
+
+window.registerUser = async function() {
+  const username = document.getElementById("authUsername").value.trim().toLowerCase();
+  const phone = document.getElementById("authPhone").value.trim().replace(/\s+/g, "");
+  const password = document.getElementById("authPassword").value;
+  const confirm = document.getElementById("authConfirm").value;
+
+  if (!username || !phone || !password || !confirm) {
+    return showMessage("Please complete all fields.");
+  }
+
+  if (!/^[a-z0-9_.-]{3,24}$/.test(username)) {
+    return showMessage("Username must be 3–24 characters: letters, numbers, dots, _ or -.");
+  }
+
+  if (password.length < 6) {
+    return showMessage("Password must have at least 6 characters.");
+  }
+
+  if (password !== confirm) {
+    return showMessage("Passwords do not match.");
+  }
+
+  const button = document.querySelector("#modalContent button");
+  button.disabled = true;
+  button.textContent = "Creating account...";
+
+  const { data, error } = await supabase.auth.signUp({
+    email: usernameEmail(username),
+    password,
+    options: {
+      data: { username, phone }
+    }
+  });
+
+  button.disabled = false;
+  button.textContent = "Create Account";
+
+  if (error) {
+    return showMessage(error.message);
+  }
+
+  if (data.session) {
+    const loaded = await loadUser(data.session.user);
+
+    if (loaded) {
+      closeModal();
+    } else {
+      showMessage("Your account was created, but your profile could not be loaded. Please contact support.");
+    }
+
+    return;
+  }
+
+  showMessage("Account created, but no login session was returned. Please check your Supabase email confirmation settings.");
+};
+
+window.loginUser = async function() {
+  const username = document.getElementById("authUsername").value.trim().toLowerCase();
+  const password = document.getElementById("authPassword").value;
+
+  if (!username || !password) {
+    return showMessage("Enter username and password.");
+  }
+
+  const button = document.querySelector("#modalContent button");
+  button.disabled = true;
+  button.textContent = "Signing in...";
+
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: usernameEmail(username),
+    password
+  });
+
+  button.disabled = false;
+  button.textContent = "Login";
+
+  if (error) {
+    return showMessage("Login failed. Check your username and password.");
+  }
+
+  const loaded = await loadUser(data.user);
+
+  if (loaded) {
+    closeModal();
+  } else {
+    showMessage("Login succeeded, but your profile could not be loaded.");
+  }
+};
+
+async function loadUser(user) {
+  if (!user) {
+    showWelcome();
+    return false;
+  }
+
+  currentUser = user;
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("username, phone, balance, role")
+    .eq("id", user.id)
+    .single();
+
+  if (error) {
+    console.error("Profile load error:", error);
+    currentProfile = null;
+    showWelcome();
+    return false;
+  }
+
+  currentProfile = data;
+
+  document.getElementById("balance").textContent =
+    money(data.balance) + " UGX";
+
+  showDashboard();
+
+  await loadPackages();
+
+  return true;
+}
+
+async function loadPackages() {
+  const list = document.getElementById("productList");
+
+  const { data, error } = await supabase
+    .from("solar_packages")
+    .select("id, package_name, wattage, price, daily_profit, duration_days, total_profit, image_url, active")
+    .order("price", { ascending: true });
+
+  if (error) {
+    list.innerHTML = "<p style='text-align:center;padding:20px'>Could not load packages. Please refresh the page.</p>";
+    console.error("Package load error:", error);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    list.innerHTML = "<p style='text-align:center;padding:20px'>No solar packages available.</p>";
+    return;
+  }
+
+  const images = [
+    "https://images.unsplash.com/photo-1497435334941-8c899ee9e8e9?w=600",
+    "https://images.unsplash.com/photo-1509391366360-2e959784a276?w=600",
+    "https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?w=600",
+    "https://images.unsplash.com/photo-1509391366360-2e959784a276?w=600"
+  ];
+
+  list.innerHTML = "";
+
+  data.forEach((pkg, index) => {
+    const image = pkg.image_url || images[index % images.length];
+    const price = Number(pkg.price || 0);
+    const total = Number(pkg.total_profit || 0);
+    const active = pkg.active === true;
+
+    const card = document.createElement("div");
+    card.className = "product-card";
+
+    const title = document.createElement("h2");
+    title.className = "product-title";
+    title.textContent = pkg.package_name;
+
+    const content = document.createElement("div");
+    content.className = "product-content";
+
+    const photoBox = document.createElement("div");
+    photoBox.className = "product-image";
+
+    const photo = document.createElement("img");
+    photo.src = image;
+    photo.alt = pkg.package_name;
+    photoBox.appendChild(photo);
+
+    const info = document.createElement("div");
+    info.className = "product-info";
+
+    const rows = [
+      ["Amount:", price === 0 ? "FREE" : money(price) + " UGX"],
+      ["Daily Return:", money(pkg.daily_profit) + " UGX"],
+      ["Total Return:", money(total) + " UGX"],
+      ["Duration:", pkg.duration_days + (Number(pkg.duration_days) === 1 ? " Day" : " Days")]
+    ];
+
+    rows.forEach(([label, value]) => {
+      const row = document.createElement("div");
+      row.className = "info-row";
+
+      const span = document.createElement("span");
+      span.textContent = label;
+
+      const strong = document.createElement("strong");
+      strong.textContent = value;
+
+      row.append(span, strong);
+      info.appendChild(row);
+    });
+
+    content.append(photoBox, info);
+
+    const invest = document.createElement("button");
+    invest.className = "invest-btn";
+    invest.textContent = active ? "Invest Now" : "Coming Soon";
+    invest.disabled = !active;
+
+    invest.addEventListener("click", () => {
+      window.openSection("Investment");
+    });
+
+    const status = document.createElement("div");
+    status.className = "status";
+    status.textContent = active
+      ? "Package available"
+      : "This package is not yet open for investment.";
+
+    card.append(title, content, invest, status);
+    list.appendChild(card);
+  });
+}
+
+window.openProfile = function() {
+  if (!currentUser || !currentProfile) {
+    return window.showAuth("login");
+  }
+
+  openModal("My Profile", `
+    <p><strong>Username:</strong> ${escapeText(currentProfile.username)}</p>
+    <p><strong>Phone:</strong> ${escapeText(currentProfile.phone)}</p>
+    <p><strong>Balance:</strong> ${money(currentProfile.balance)} UGX</p>
+    <button onclick="logoutUser()">Logout</button>
+  `);
+};
+
+function escapeText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[char]));
+}
+
+window.logoutUser = async function() {
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    return showMessage(error.message);
+  }
+
+  showWelcome();
+  closeModal();
+};
+
+window.openSection = function(section) {
+  if (!currentUser) {
+    return window.showAuth("login");
+  }
+
+  let message = "This section will be connected after the secure backend is ready.";
+
+  if (section === "Investment") {
+    message = "Investment processing is not enabled yet. Your wallet will not be charged.";
+  } else if (section === "Add Funds") {
+    message = "Deposit requests will be connected next.";
+  } else if (section === "Withdraw") {
+    message = "Withdrawal requests will be connected next.";
+  } else if (section === "Team") {
+    message = "Referral and team features will be connected next.";
+  } else if (section === "Statement") {
+    message = "Your wallet transaction statement will be connected next.";
+  }
+
+  openModal(section, `<p>${message}</p>`);
+};
+
+window.navigate = function(page, element) {
+  if (!currentUser) {
+    return window.showAuth("login");
+  }
+
+  document.querySelectorAll(".nav-item").forEach(item => {
+    item.classList.remove("active");
+  });
+
+  element.classList.add("active");
+
+  if (page === "Home") {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else if (page === "Solar") {
+    document.querySelector(".section-title").scrollIntoView({
+      behavior: "smooth"
+    });
+  } else {
+    window.openSection(page);
+  }
+};
+
+/* HANDLE LOGOUT AND RESTORE LOGIN SESSION */
+supabase.auth.onAuthStateChange((event) => {
+  if (event === "SIGNED_OUT") {
+    showWelcome();
+  }
+});
+
+/* CHECK IF THE USER IS ALREADY LOGGED IN */
+const { data: sessionData, error: sessionError } =
+  await supabase.auth.getSession();
+
+if (sessionError) {
+  console.error("Session error:", sessionError);
+  showWelcome();
+} else if (sessionData.session?.user) {
+  await loadUser(sessionData.session.user);
+} else {
+  showWelcome();
+}
+</script>
+
+</body>
+</html>
+
