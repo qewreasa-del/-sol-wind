@@ -1193,10 +1193,13 @@ openModal("Add Funds", `
         ⚠️ Check your withdrawal details carefully before submitting.
       </div>
 
-      <button type="button" disabled
-        style="width:100%;padding:15px;margin-top:14px;background:#a5b99c;color:white;border:0;border-radius:12px;font-size:15px;font-weight:bold">
-        Withdrawal Submission Not Connected Yet
-      </button>
+      <button
+  type="button"
+  id="withdrawSubmit"
+  onclick="submitWithdrawalRequest()"
+  style="width:100%;padding:14px;background:#087c16;color:white;border:0;border-radius:10px;font-weight:bold;">
+  Submit Withdrawal
+</button>
     </div>
   `);
 
