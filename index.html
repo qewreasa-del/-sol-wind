@@ -870,6 +870,49 @@ window.logoutUser = async function() {
   if (error) {
     return showMessage(error.message);
   }
+  window.submitDepositRequest = async function() {
+  const amount = Number(document.getElementById("depositAmount").value);
+  const method = document.getElementById("depositMethod").value;
+  const reference = document.getElementById("depositReference").value.trim();
+
+  if (!amount || amount <= 0) {
+    return showMessage("Enter a valid deposit amount.");
+  }
+
+  if (!method) {
+    return showMessage("Select MTN or Airtel.");
+  }
+
+  if (!reference) {
+    return showMessage("Enter your transaction ID.");
+  }
+
+  const button = document.getElementById("depositSubmit");
+  button.disabled = true;
+  button.textContent = "Submitting...";
+
+  const { error } = await supabase
+    .from("deposit_requests")
+    .insert({
+      user_id: currentUser.id,
+      amount: amount,
+      payment_method: method,
+      payment_reference: reference,
+      status: "pending"
+    });
+
+  button.disabled = false;
+  button.textContent = "Submit Deposit";
+
+  if (error) {
+    return showMessage(error.message);
+  }
+
+  openModal(
+    "Deposit Submitted",
+    "<p>Your request is awaiting payment verification by the admin.</p>"
+  );
+};
 
   showWelcome();
   closeModal();
@@ -999,16 +1042,51 @@ document.getElementById("modalContent").innerHTML = `
       }).join("")}
     `;
 
-  } else {
-    let message = "This section will be connected next.";
+  } else if (section === "Add Funds") {
 
-    if (section === "Add Funds") message = "Deposit requests will be connected next.";
-    if (section === "Withdraw") message = "Withdrawal requests will be connected next.";
-    if (section === "Statement") message = "Your wallet statement will be connected next.";
+  openModal("Add Funds", `
+    <div style="background:#e0edc4;padding:15px;border-radius:15px;text-align:left">
+      <h3>Send Money To:</h3>
 
-    openModal(section, `<p>${message}</p>`);
+      <p><strong>MTN Mobile Money</strong><br>
+      0769085531<br>
+      Hellen Asiimirwe</p>
+
+      <p><strong>Airtel Money</strong><br>
+      0707972328<br>
+      Jackline Tugumisirize</p>
+    </div>
+
+    <p>Enter your payment details below:</p>
+
+    <input id="depositAmount" type="number"
+      placeholder="Deposit amount (UGX)" min="1">
+
+    <select id="depositMethod"
+      style="width:100%;padding:14px;margin:7px 0;border-radius:12px">
+      <option value="">Select payment method</option>
+      <option value="MTN">MTN Mobile Money</option>
+      <option value="Airtel">Airtel Money</option>
+    </select>
+
+    <input id="depositReference"
+      placeholder="Mobile Money Transaction ID">
+
+    <button id="depositSubmit"
+      onclick="submitDepositRequest()">
+      Submit Deposit
+    </button>
+  `);
+
+} else {
+
+  let message = "This section will be connected next.";
+
+  if (section === "Withdraw") message = "Withdrawal requests will be connected next.";
+  if (section === "Statement") message = "Your wallet statement will be connected next.";
+
+  openModal(section, `<p>${message}</p>`);
   }
-};
 
 
 window.showSolwindTeamLevel = function(level) {
