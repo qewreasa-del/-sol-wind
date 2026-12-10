@@ -484,6 +484,9 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let currentUser = null;
 let currentProfile = null;
+  const incomingReferralCode =
+  new URLSearchParams(window.location.search)
+    .get("ref")?.trim().toUpperCase() || "";
 
 const money = value =>
   Number(value || 0).toLocaleString("en-UG", {
@@ -586,7 +589,11 @@ window.registerUser = async function() {
     email: usernameEmail(username),
     password,
     options: {
-      data: { username, phone }
+  data: {
+    username,
+    phone,
+    referral_code: incomingReferralCode || null
+  }
     }
   });
 
@@ -1080,6 +1087,10 @@ if (sessionError) {
   await loadUser(sessionData.session.user);
 } else {
   showWelcome();
+
+  if (incomingReferralCode) {
+    window.showAuth("register");
+  }
 }
 </script>
 
