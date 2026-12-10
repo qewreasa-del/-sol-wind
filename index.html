@@ -1,1 +1,386 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#168b20">
+<title>SOL WIND</title>
+
+<style>
+:root{
+--green:#087c16;--green2:#21c900;--dark:#075b12;
+--cream:#fff9dc;--pale:#edf0df;--gold:#ffdc35;
+--light:#dcebc1;--text:#173b18;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--pale);color:var(--text);padding-bottom:100px}
+button,input,select{font-family:inherit}
+button{cursor:pointer}
+
+#welcomeScreen{
+min-height:100vh;display:flex;align-items:center;justify-content:center;
+padding:22px;
+background:linear-gradient(135deg,rgba(255,249,220,.94),rgba(220,235,193,.88)),
+url("https://images.unsplash.com/photo-1509391366360-2e959784a276?w=1200") center/cover;
+}
+.welcome-card{
+width:100%;max-width:420px;background:var(--cream);
+border:2px solid #b5d38c;border-radius:30px;padding:30px 22px;
+text-align:center;box-shadow:0 12px 35px #0002;
+}
+.welcome-logo{
+width:85px;height:85px;border-radius:50%;
+background:linear-gradient(135deg,var(--green),var(--green2));
+color:white;display:grid;place-items:center;font-size:30px;font-weight:900;
+margin:0 auto 15px;border:5px solid #b9db8d;
+}
+.welcome-card h1{font-size:30px;color:var(--dark);margin-bottom:10px}
+.welcome-card .tagline{font-size:14px;line-height:1.6;color:#526b51;margin-bottom:25px}
+.welcome-button{
+width:100%;border:0;border-radius:30px;padding:15px;margin:7px 0;
+background:linear-gradient(90deg,#087c16,#21c900);
+color:white;font-size:17px;font-weight:900;
+}
+.welcome-button.secondary{background:var(--cream);color:var(--green);border:2px solid var(--green)}
+.welcome-footer{font-size:12px;color:#718064;margin-top:20px}
+
+#dashboard{display:none}
+.hero{
+min-height:285px;padding:25px 16px 20px;border-radius:0 0 40px 40px;
+background:linear-gradient(90deg,rgba(255,249,220,.94),rgba(255,249,220,.35)),
+url("https://images.unsplash.com/photo-1509391366360-2e959784a276?w=1200") center/cover;
+}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.logo{display:flex;align-items:center;gap:7px;font-size:18px;font-weight:900;color:var(--dark)}
+.logo-icon{width:45px;height:45px;border-radius:50%;background:#168b25;color:white;display:grid;place-items:center;font-size:18px}
+.balance{font-size:14px;font-weight:bold;color:#111}
+.balance strong{display:block;font-size:20px;margin-top:5px;white-space:nowrap}
+.circle{
+width:65px;height:65px;border-radius:50%;background:#178d26;
+border:6px solid #70bd53;color:white;display:grid;place-items:center;
+font-size:35px;cursor:pointer;
+}
+.actions{display:flex;justify-content:space-around;gap:3px;margin-top:20px;padding:13px 5px;background:var(--cream);border-radius:25px;box-shadow:0 5px 15px #0002}
+.action{flex:1;background:none;border:0;text-align:center;font-size:12px;color:#111;font-weight:bold}
+.action .symbol{display:block;font-size:30px;height:38px;color:var(--green)}
+#adminAction{display:none;color:#a16b00}
+#adminAction .symbol{color:#a16b00}
+.announcement{margin:17px 5%;padding:14px;background:var(--light);border-radius:25px;overflow:hidden;white-space:nowrap}
+.announcement p{display:inline-block;animation:move 18s linear infinite}
+@keyframes move{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+.section-title{font-size:25px;font-weight:900;margin:28px 5% 20px}
+.products{padding:0 14px}
+.product-card{background:var(--cream);border:2px solid #d9dfc7;border-radius:25px;padding:12px;margin-bottom:22px;box-shadow:0 8px 20px #0002}
+.product-title{text-align:center;background:linear-gradient(90deg,#087c16,#32d500);color:white;font-size:21px;font-weight:900;padding:10px;border-radius:30px;margin:0 5% 14px}
+.product-content{display:grid;grid-template-columns:38% 62%;align-items:center}
+.product-image{width:100%;height:175px;border-radius:16px;overflow:hidden}
+.product-image img{width:100%;height:100%;object-fit:cover}
+.product-info{background:#e0edc4;border:1px solid #bfd39e;border-radius:20px;padding:15px 9px}
+.info-row{display:flex;justify-content:space-between;gap:4px;margin-bottom:14px;font-size:13px}
+.info-row:last-child{margin-bottom:0}
+.info-row span{color:#526b51}
+.info-row strong{text-align:right;white-space:nowrap;color:#173b18}
+.invest-btn{width:62%;margin:17px 0 0 38%;border:0;background:linear-gradient(90deg,#0b9e15,#32d500);color:white;padding:14px 4px;border-radius:35px;font-size:16px;font-weight:900}
+.invest-btn:disabled{background:#999}
+.status{text-align:center;font-size:12px;color:#8a5d00;margin-top:8px}
+.bottom-nav{position:fixed;bottom:0;left:0;width:100%;background:linear-gradient(90deg,#075b12,#159e17);display:flex;justify-content:space-around;padding:10px 2px 13px;z-index:100}
+.nav-item{flex:1;text-align:center;color:white;font-size:12px;cursor:pointer}
+.nav-icon{display:block;font-size:25px;margin-bottom:3px}
+.nav-item.active{color:#ffe52f;font-weight:bold}
+
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:200;align-items:center;justify-content:center;padding:12px}
+.modal-box{width:100%;max-width:430px;max-height:92vh;overflow:auto;background:var(--cream);border:2px solid #a9ce78;border-radius:24px;padding:20px;text-align:center}
+.modal-box h2{color:var(--green);margin-bottom:15px}
+.modal-box p{line-height:1.5;margin-bottom:10px}
+.modal-box input,.modal-box select{width:100%;padding:13px;margin:7px 0;border:1px solid #a9c28a;border-radius:12px;font-size:15px;background:white}
+.modal-box button{border:0;border-radius:25px;background:var(--green);color:white;padding:12px 18px;font-size:14px;font-weight:bold;margin:5px}
+.modal-box button:disabled{opacity:.6}
+.modal-box .secondary{background:#777}
+.modal-box .message{font-size:14px;min-height:20px;margin:10px 0;color:#9b2424}
+.modal-box .switch{background:transparent;color:var(--green);text-decoration:underline}
+.notice{font-size:12px;color:#6c6c56;margin:12px 0}
+
+.admin-header{background:linear-gradient(135deg,#075b12,#159e17);padding:20px;border-radius:18px;color:white;text-align:left;margin-bottom:15px}
+.admin-header h2{color:#ffdc35;margin-bottom:5px}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.admin-stat{padding:16px 10px;border-radius:16px;text-align:left;background:#e0edc4;color:#173b18;border:1px solid #bfd39e}
+.admin-stat .number{font-size:27px;font-weight:900;margin-top:8px}
+.admin-stat .stat-label{font-size:12px;font-weight:bold}
+.admin-stat.yellow{background:#fff0c2}
+.admin-stat.blue{background:#e0edff}
+.admin-section-btn{width:100%;padding:15px!important;margin:6px 0!important;border-radius:13px!important;text-align:left;background:linear-gradient(90deg,#087c16,#159e17)!important;font-size:15px!important}
+.admin-back{background:#777!important;width:100%}
+.admin-member{background:white;border:1px solid #cbdab4;border-radius:13px;padding:13px;margin:10px 0;text-align:left;color:#173b18}
+.admin-member strong{font-size:15px}
+.admin-member p{font-size:13px;margin:5px 0}
+.admin-member button{font-size:12px;padding:10px 13px}
+.admin-danger{background:#bd2525!important}
+.admin-active{background:#087c16!important}
+.admin-search{margin:12px 0!important}
+.admin-detail{background:#e0edc4;padding:15px;border-radius:14px;text-align:left;margin:10px 0}
+.admin-detail p{font-size:14px;margin:9px 0}
+.pending-item{background:white;padding:13px;border-radius:13px;margin:10px 0;text-align:left;border:1px solid #d3dfc3}
+.pending-item p{font-size:13px;margin:5px 0}
+
+@media(max-width:420px){
+.logo{font-size:15px}.logo-icon{width:40px;height:40px}
+.balance strong{font-size:17px}.circle{width:58px;height:58px;font-size:30px}
+.product-image{height:155px}.product-info{padding:12px 7px}
+.info-row{font-size:12px;margin-bottom:12px}
+.product-title{font-size:19px}.nav-item{font-size:11px}
+.action .symbol{font-size:26px}
+}
+</style>
+</head>
+<body>
+
+<section id="welcomeScreen">
+  <div class="welcome-card">
+    <div class="welcome-logo">SW</div>
+    <h1>SOL WIND</h1>
+    <p class="tagline">Welcome to SOL WIND.<br>Powering excellence, innovation and reliable solar energy solutions.</p>
+    <button class="welcome-button" onclick="showAuth('login')">LOGIN</button>
+    <button class="welcome-button secondary" onclick="showAuth('register')">CREATE ACCOUNT</button>
+    <p class="welcome-footer">SOL WIND · Solar Energy Platform</p>
+  </div>
+</section>
+
+<div id="dashboard">
+<header class="hero">
+  <div class="top">
+    <div class="logo"><div class="logo-icon">SW</div><span>SOL WIND</span></div>
+    <div class="balance">Balance:<strong id="balance">0 UGX</strong></div>
+    <div class="circle" onclick="openProfile()">♙</div>
+  </div>
+  <div class="actions">
+    <button class="action" onclick="openSection('Add Funds')"><span class="symbol">▣$</span>Add Funds</button>
+    <button class="action" onclick="openSection('Withdraw')"><span class="symbol">⇄</span>Withdraw</button>
+    <button class="action" onclick="openSection('Team')"><span class="symbol">☷</span>Team</button>
+    <button class="action" onclick="openSection('Investment')"><span class="symbol">☀</span>My Investments</button>
+    <button class="action" id="adminAction" onclick="openAdminPanel()"><span class="symbol">⚙</span>Admin</button>
+  </div>
+</header>
+
+<div class="announcement"><p>Welcome to SOL WIND! Powering excellence, innovation and reliable solar energy solutions.</p></div>
+<h2 class="section-title">SOL WIND Solar Products</h2>
+<div class="products" id="productList"><p style="text-align:center;padding:25px">Loading solar packages...</p></div>
+
+<nav class="bottom-nav">
+  <div class="nav-item active" onclick="navigate('Home',this)"><span class="nav-icon">⌂</span>Home</div>
+  <div class="nav-item" onclick="navigate('Team',this)"><span class="nav-icon">♧</span>Team</div>
+  <div class="nav-item" onclick="navigate('Solar',this)"><span class="nav-icon">☀</span>Solar</div>
+  <div class="nav-item" onclick="navigate('Statement',this)"><span class="nav-icon">▤</span>Statement</div>
+  <div class="nav-item" onclick="navigate('Profile',this)"><span class="nav-icon">♙</span>Profile</div>
+</nav>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <h2 id="modalTitle">SOL WIND</h2>
+    <div id="modalContent"></div>
+    <div class="message" id="modalMessage"></div>
+    <button class="secondary" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const SUPABASE_URL = "https://unhorbumqicxpfeqzajy.supabase.co";
+const SUPABASE_KEY = "sb_publishable_glxNfXNr5PF_47PLVij_Cw_miVQkEqU";
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+let currentProfile = null;
+
+const incomingReferralCode =
+new URLSearchParams(window.location.search).get("ref")?.trim().toUpperCase() || "";
+
+const money = value => Number(value || 0).toLocaleString("en-UG",{maximumFractionDigits:2});
+
+function escapeText(value){
+  return String(value ?? "").replace(/[&<>"']/g,char=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[char]));
+}
+
+function showDashboard(){
+  document.getElementById("welcomeScreen").style.display="none";
+  document.getElementById("dashboard").style.display="block";
+  document.body.style.paddingBottom="100px";
+}
+
+function showWelcome(){
+  currentUser=null;
+  currentProfile=null;
+  document.getElementById("dashboard").style.display="none";
+  document.getElementById("welcomeScreen").style.display="flex";
+  document.getElementById("balance").textContent="0 UGX";
+  document.getElementById("adminAction").style.display="none";
+  document.body.style.paddingBottom="0";
+}
+
+function showMessage(message,color){
+  const el=document.getElementById("modalMessage");
+  el.textContent=message||"";
+  el.style.color=color||"#9b2424";
+}
+
+function openModal(title,content){
+  document.getElementById("modalTitle").textContent=title;
+  document.getElementById("modalContent").innerHTML=content;
+  showMessage("");
+  document.getElementById("modal").style.display="flex";
+}
+
+window.closeModal=function(){
+  document.getElementById("modal").style.display="none";
+};
+
+window.showAuth=function(mode){
+  if(mode==="register"){
+    openModal("Create SOL WIND Account",`
+      <input id="authUsername" placeholder="Choose username" autocomplete="username">
+      <input id="authPhone" placeholder="Phone number (include country code)" type="tel">
+      <input id="authPassword" placeholder="Create password" type="password" autocomplete="new-password">
+      <input id="authConfirm" placeholder="Confirm password" type="password" autocomplete="new-password">
+      <button id="authSubmit" onclick="registerUser()">Create Account</button>
+      <p><button class="switch" onclick="showAuth('login')">Already registered? Login</button></p>
+      <p class="notice">No SMS OTP is used.</p>
+    `);
+  }else{
+    openModal("SOL WIND Login",`
+      <input id="authUsername" placeholder="Username" autocomplete="username">
+      <input id="authPassword" placeholder="Password" type="password" autocomplete="current-password">
+      <button id="authSubmit" onclick="loginUser()">Login</button>
+      <p><button class="switch" onclick="showAuth('register')">New user? Register</button></p>
+    `);
+  }
+};
+
+function usernameEmail(username){
+  return username.trim().toLowerCase()+"@login.solwind.invalid";
+}
+
+/* REGISTER */
+window.registerUser=async function(){
+  const username=document.getElementById("authUsername").value.trim().toLowerCase();
+  const phone=document.getElementById("authPhone").value.trim().replace(/\s+/g,"");
+  const password=document.getElementById("authPassword").value;
+  const confirmPassword=document.getElementById("authConfirm").value;
+
+  if(!username||!phone||!password||!confirmPassword)
+    return showMessage("Please complete all fields.");
+
+  if(!/^[a-z0-9_.-]{3,24}$/.test(username))
+    return showMessage("Username must be 3–24 characters.");
+
+  if(password.length<6)
+    return showMessage("Password must have at least 6 characters.");
+
+  if(password!==confirmPassword)
+    return showMessage("Passwords do not match.");
+
+  const button=document.getElementById("authSubmit");
+  button.disabled=true;
+  button.textContent="Creating account...";
+
+  try{
+    const {data,error}=await supabase.auth.signUp({
+      email:usernameEmail(username),
+      password,
+      options:{data:{username,phone,referral_code:incomingReferralCode||null}}
+    });
+
+    if(error) throw error;
+
+    if(data.session){
+      const loaded=await loadUser(data.session.user);
+      if(loaded) closeModal();
+      else showMessage("Account created, but profile could not be loaded.");
+    }else{
+      showMessage("Account created, but no login session was returned. Ask the administrator to check Supabase email confirmation settings.");
+    }
+  }catch(error){
+    showMessage(error.message||"Registration failed.");
+  }finally{
+    button.disabled=false;
+    button.textContent="Create Account";
+  }
+};
+
+/* LOGIN */
+window.loginUser=async function(){
+  const username=document.getElementById("authUsername").value.trim().toLowerCase();
+  const password=document.getElementById("authPassword").value;
+
+  if(!username||!password)
+    return showMessage("Enter username and password.");
+
+  const button=document.getElementById("authSubmit");
+  button.disabled=true;
+  button.textContent="Signing in...";
+
+  try{
+    const {data,error}=await supabase.auth.signInWithPassword({
+      email:usernameEmail(username),
+      password
+    });
+
+    if(error) throw error;
+
+    const loaded=await loadUser(data.user);
+    if(loaded) closeModal();
+    else showMessage("Login succeeded, but your profile could not be loaded. Contact the administrator.");
+  }catch(error){
+    console.error("SOL WIND login error:",error);
+    showMessage(error.message||"Login failed. Please try again.");
+  }finally{
+    button.disabled=false;
+    button.textContent="Login";
+  }
+};
+
+/* LOAD PROFILE */
+async function loadUser(user){
+  if(!user){showWelcome();return false;}
+  currentUser=user;
+
+  const {data,error}=await supabase
+    .from("profiles")
+    .select("id,username,phone,balance,role,referral_code,account_status")
+    .eq("id",user.id)
+    .maybeSingle();
+
+  if(error||!data){
+    console.error("Profile load error:",error);
+    currentProfile=null;
+    showWelcome();
+    return false;
+  }
+
+  currentProfile=data;
+
+  if(data.account_status==="suspended"){
+    await supabase.auth.signOut();
+    showWelcome();
+    openModal("Account Suspended",`
+      <div style="background:#fce4e4;padding:18px;border-radius:14px;color:#9b2424">
+        <h3>Your account is suspended.</h3>
+        <p>Please contact SOL WIND administration for assistance.</p>
+      </div>
+    `);
+    return false;
+  }
+
+  document.getElementById("balance").textContent=money(data.balance)+" UGX";
+  document.getElementById("adminAction").style.display=data.role==="admin"?"block":"none";
+  showDashboard();
+  await loadPackages();
+  return true;
+}
+</script>
+</body>
+</html>
+
