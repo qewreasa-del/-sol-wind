@@ -887,10 +887,10 @@ window.openSection = async function(section) {
       .order("id", { ascending: false });
 
     if (error) {
-      document.getElementById("modalContent").innerHTML =
-        "<p>Could not load investments. Please try again.</p>";
-      console.error(error);
-      return;
+  document.getElementById("modalContent").innerHTML =
+    "<p style='color:red'>" + escapeText(error.message) + "</p>";
+  console.error("Investment error:", error);
+  return;
     }
 
     if (!data || data.length === 0) {
