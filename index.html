@@ -1231,25 +1231,48 @@ window.navigate = function(page,element) {
   }
 };
 
-/* AUTH SESSION */
-supabase.auth.onAuthStateChange((event) => {
-  if (event === "SIGNED_OUT") showWelcome();
-});
+/* AUTH SESSION AND STARTUP */
 
-const {data:sessionData,error:sessionError} = await supabase.auth.getSession();
-
-if (sessionError) {
-  console.error(sessionError);
-  showWelcome();
-} else if (sessionData.session?.user) {
-  await loadUser(sessionData.session.user);
-} else {
+async function startSolWind() {
+  // Show the welcome screen immediately.
   showWelcome();
 
-  if (incomingReferralCode) {
-    window.showAuth("register");
+  try {
+    const { data, error } = await supabase.auth.getSession();
+
+    if (error) {
+      console.error("Session error:", error);
+      showWelcome();
+      return;
+    }
+
+    if (data.session && data.session.user) {
+      const loaded = await loadUser(data.session.user);
+
+      if (!loaded) {
+        showWelcome();
+      }
+    } else if (incomingReferralCode) {
+      window.showAuth("register");
+    }
+  } catch (error) {
+    console.error("SOL WIND startup error:", error);
+    showWelcome();
   }
 }
+
+supabase.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_OUT") {
+    showWelcome();
+  }
+
+  if (event === "SIGNED_IN" && session?.user) {
+    // The login and registration functions load the profile themselves.
+    console.log("SOL WIND user signed in.");
+  }
+});
+
+startSolWind();
 </script>
 </body>
 </html>
