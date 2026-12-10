@@ -677,19 +677,28 @@ window.submitWithdrawalRequest = async function() {
 
   const amount = Number(document.getElementById("withdrawAmount").value);
   const method = document.getElementById("withdrawMethod").value;
+  const accountName = document.getElementById("withdrawAccountName").value.trim();
   const phone = document.getElementById("withdrawNumber").value.trim();
 
-  if (!amount || amount <= 0)
-    return showMessage("Enter a valid withdrawal amount.");
+  if (!amount || amount < 2000)
+    return showMessage("Minimum withdrawal is UGX 2,000.");
 
   if (!method)
     return showMessage("Select MTN or Airtel.");
+
+  if (!accountName)
+    return showMessage("Enter the account holder name.");
 
   if (!phone)
     return showMessage("Enter your mobile money number.");
 
   if (amount > Number(currentProfile.balance))
     return showMessage("Insufficient wallet balance.");
+
+  const paymentDetails =
+    "Account Name: " + accountName +
+    " | Method: " + method +
+    " | Mobile Money Number: " + phone;
 
   const button = document.getElementById("withdrawSubmit");
   button.disabled = true;
@@ -701,13 +710,12 @@ window.submitWithdrawalRequest = async function() {
       {
         p_amount: amount,
         p_payment_method: method,
-        p_payment_details: phone
+        p_payment_details: paymentDetails
       }
     );
 
     if (error) throw error;
 
-    // Refresh wallet balance
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
       .select("id,username,phone,balance,role,referral_code,account_status")
@@ -717,13 +725,16 @@ window.submitWithdrawalRequest = async function() {
     if (profileError) throw profileError;
 
     currentProfile = profile;
+
     document.getElementById("balance").textContent =
       money(profile.balance) + " UGX";
 
     openModal(
       "Withdrawal Submitted",
       "<p>Your withdrawal request has been submitted successfully.</p>" +
-      "<p>Your wallet has been updated and the request is awaiting admin approval.</p>"
+      "<p>Amount: <strong>" + money(amount) + " UGX</strong></p>" +
+      "<p>Account Name: <strong>" + escapeText(accountName) + "</strong></p>" +
+      "<p>Your request is awaiting admin approval.</p>"
     );
 
   } catch (error) {
@@ -1033,7 +1044,7 @@ window.showAdminWithdrawals = async function() {
           <p>Phone: ${escapeText(member.phone || "Not available")}</p>
           <p>Amount: <strong>${money(item.amount)} UGX</strong></p>
           <p>Method: ${escapeText(item.payment_method)}</p>
-          <p>Payment number: ${escapeText(item.payment_details)}</p>
+          <p>Account and payment details: ${escapeText(item.payment_details)}</p>
           <p>Status: ${escapeText(item.status)}</p>
           <p>Request ID: ${escapeText(item.id)}</p>
 <div style="display:flex;gap:6px;flex-wrap:wrap">
@@ -1323,29 +1334,39 @@ window.openSection = async function(section) {
     `);
 
   } else if (section === "Withdraw") {
-    openModal("Withdraw Funds", `
-      <div style="background:linear-gradient(135deg,#075b12,#168b20);padding:18px;border-radius:16px;color:white;text-align:left">
-        <h3 style="color:#ffdc35">💸 Withdraw Your Money</h3>
-        <p style="font-size:13px">Request a withdrawal from your SOL WIND wallet.</p>
+  openModal("Withdraw Funds", `
+    <div style="background:linear-gradient(135deg,#075b12,#168b20);padding:18px;border-radius:16px;color:white;text-align:left">
+      <h3 style="color:#ffdc35">💸 Withdraw Your Money</h3>
+      <p style="font-size:13px">Request a withdrawal from your SOL WIND wallet.</p>
+      <p style="font-size:14px;margin-top:10px;color:#ffdc35">
+        Minimum withdrawal: UGX 2,000
+      </p>
+    </div>
+
+    <div style="background:#fff9dc;padding:16px;border-radius:15px;margin-top:12px;text-align:left">
+      <label>Withdrawal Amount (UGX)</label>
+      <input id="withdrawAmount" type="number" min="2000" step="1" placeholder="Minimum 2,000">
+
+      <label>Payment Method</label>
+      <select id="withdrawMethod">
+        <option value="">Select payment method</option>
+        <option value="MTN">MTN Mobile Money</option>
+        <option value="Airtel">Airtel Money</option>
+      </select>
+
+      <label>Account Holder Name</label>
+      <input id="withdrawAccountName" type="text" placeholder="Enter account holder name">
+
+      <label>Mobile Money Number</label>
+      <input id="withdrawNumber" type="tel" placeholder="Enter your phone number">
+
+      <div style="background:#e0edc4;padding:12px;border-radius:10px;font-size:13px">
+        ⚠️ Check your account name, payment method and number carefully before submitting.
       </div>
 
-      <div style="background:#fff9dc;padding:16px;border-radius:15px;margin-top:12px;text-align:left">
-        <label>Withdrawal Amount (UGX)</label>
-        <input id="withdrawAmount" type="number" min="1" placeholder="Enter amount">
-        <label>Payment Method</label>
-        <select id="withdrawMethod">
-          <option value="">Select payment method</option>
-          <option value="MTN">MTN Mobile Money</option>
-          <option value="Airtel">Airtel Money</option>
-        </select>
-        <label>Mobile Money Number</label>
-        <input id="withdrawNumber" type="tel" placeholder="Enter your phone number">
-        <div style="background:#e0edc4;padding:12px;border-radius:10px;font-size:13px">
-          ⚠️ Check your withdrawal details carefully before submitting.
-        </div>
-        <button type="button" id="withdrawSubmit" onclick="submitWithdrawalRequest()" style="width:100%">Submit Withdrawal</button>
-      </div>
-    `);
+      <button type="button" id="withdrawSubmit" onclick="submitWithdrawalRequest()" style="width:100%">Submit Withdrawal</button>
+    </div>
+  `);
 
   } else if (section === "Statement") {
     openModal("Wallet Statement", `
