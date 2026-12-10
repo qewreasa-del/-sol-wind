@@ -1116,8 +1116,7 @@ openModal("Add Funds", `
 
 
 
-  
-if (section === "Withdraw") {
+} else if (section === "Withdraw") {
 
   openModal("Withdraw Funds", `
     <div style="background:linear-gradient(135deg,#075b12,#168b20);padding:18px;border-radius:16px;color:white;text-align:left">
@@ -1179,8 +1178,9 @@ if (section === "Withdraw") {
       <h3 style="color:#075b12">${section}</h3>
       <p>This section is being prepared.</p>
     </div>
-  `);
-}
+    `);
+  }
+};
 
 
 window.showSolwindTeamLevel = function(level) {
