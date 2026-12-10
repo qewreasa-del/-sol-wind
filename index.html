@@ -794,72 +794,103 @@ window.openAdminPanel = async function() {
   `;
 };
 
+
 /* ADMIN: PENDING DEPOSITS */
 window.showAdminDeposits = async function() {
   if (!requireAdmin()) return;
 
-  document.getElementById("modalContent").innerHTML = "<p>Loading pending deposits...</p>";
+  const content = document.getElementById("modalContent");
 
-  const {data,error} = await supabase
+  content.innerHTML = "<p>Loading pending deposits...</p>";
+
+  const { data, error } = await supabase
     .from("deposit_requests")
     .select("id,user_id,amount,payment_method,payment_reference,status,created_at")
-    .ilike("status","pending")
-    .order("created_at",{ascending:false});
+    .ilike("status", "pending")
+    .order("created_at", { ascending: false });
 
   if (error) {
-    document.getElementById("modalContent").innerHTML =
-      "<p style='color:red'>" + escapeText(error.message) + "</p>";
+    content.innerHTML = `
+      <h3>Pending Deposits</h3>
+      <p style="color:red">${escapeText(error.message)}</p>
+      <button onclick="openAdminPanel()">Back to Admin</button>
+    `;
     return;
   }
 
-  if (!data || !data.length) {
-    document.getElementById("modalContent").innerHTML = `
-      <h3>Pending Deposits</h3>
-      <p>No pending deposits.</p>
-      <button onclick="openAdminPanel()">Back</button>
+  if (!data || data.length === 0) {
+    content.innerHTML = `
+      <h3>💳 Pending Deposits (0)</h3>
+      <p>No pending deposits found.</p>
+      <button onclick="openAdminPanel()">Back to Admin</button>
     `;
     return;
   }
 
   const ids = [...new Set(data.map(item => item.user_id))];
 
-  const {data:members,error:memberError} = await supabase
+  const { data: members, error: memberError } = await supabase
     .from("profiles")
     .select("id,username,phone")
-    .in("id",ids);
+    .in("id", ids);
 
   if (memberError) {
-    document.getElementById("modalContent").innerHTML =
-      "<p style='color:red'>" + escapeText(memberError.message) + "</p>";
+    content.innerHTML = `
+      <h3>Pending Deposits</h3>
+      <p style="color:red">${escapeText(memberError.message)}</p>
+      <button onclick="openAdminPanel()">Back to Admin</button>
+    `;
     return;
   }
 
-  const memberMap = Object.fromEntries((members || []).map(member => [member.id,member]));
+  const memberMap = Object.fromEntries(
+    (members || []).map(member => [member.id, member])
+  );
 
-  document.getElementById("modalContent").innerHTML = `
+  content.innerHTML = `
     <h3>💳 Pending Deposits (${data.length})</h3>
+
     ${data.map(item => {
       const member = memberMap[item.user_id] || {};
+
       return `
-        <div class="pending-item">
+        <div class="pending-item" style="
+          background:#fff9dc;
+          padding:14px;
+          margin:12px 0;
+          border-radius:12px;
+          border:1px solid #ddd;
+        ">
           <strong>${escapeText(member.username || "Unknown member")}</strong>
+
           <p>Phone: ${escapeText(member.phone || "Not available")}</p>
           <p>Amount: <strong>${money(item.amount)} UGX</strong></p>
-          <p>Method: ${escapeText(item.payment_method)}</p>
-          <p>Transaction ID: ${escapeText(item.payment_reference)}</p>
-          <p>Status: ${escapeText(item.status)}</p>
+          <p>Method: ${escapeText(item.payment_method || "")}</p>
+          <p>Transaction ID: ${escapeText(item.payment_reference || "")}</p>
+          <p>Status: ${escapeText(item.status || "")}</p>
           <p>Request ID: ${escapeText(item.id)}</p>
-<div style="display:flex;gap:6px;flex-wrap:wrap">
-  <button onclick="processAdminRequest('deposit','${item.id}','approved')"
-    style="background:#087c16">✓ Approve</button>
-  <button onclick="processAdminRequest('deposit','${item.id}','rejected')"
-    style="background:#bd2525">✕ Reject</button>
-</div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button
+              onclick="processAdminRequest('deposit','${item.id}','approved')"
+              style="background:#087c16;color:white">
+              ✓ Approve
+            </button>
+
+            <button
+              onclick="processAdminRequest('deposit','${item.id}','rejected')"
+              style="background:#bd2525;color:white">
+              ✕ Reject
+            </button>
+          </div>
+        </div>
       `;
     }).join("")}
+
     <button onclick="openAdminPanel()">Back to Admin</button>
   `;
 };
+
 
 /* ADMIN: PENDING WITHDRAWALS */
 window.showAdminWithdrawals = async function() {
