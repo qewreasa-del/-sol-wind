@@ -618,38 +618,75 @@ window.submitDepositRequest = async function() {
   openModal("Deposit Submitted","<p>Your request is awaiting payment verification by the admin.</p>");
 };
 
+
 /* WITHDRAWAL REQUEST */
 window.submitWithdrawalRequest = async function() {
-  if (!currentUser || !currentProfile) return showMessage("Please login again.");
+  if (!currentUser || !currentProfile)
+    return showMessage("Please login again.");
 
   const amount = Number(document.getElementById("withdrawAmount").value);
   const method = document.getElementById("withdrawMethod").value;
   const phone = document.getElementById("withdrawNumber").value.trim();
 
-  if (!amount || amount <= 0) return showMessage("Enter a valid withdrawal amount.");
-  if (!method) return showMessage("Select MTN or Airtel.");
-  if (!phone) return showMessage("Enter your mobile money number.");
+  if (!amount || amount <= 0)
+    return showMessage("Enter a valid withdrawal amount.");
+
+  if (!method)
+    return showMessage("Select MTN or Airtel.");
+
+  if (!phone)
+    return showMessage("Enter your mobile money number.");
+
   if (amount > Number(currentProfile.balance))
     return showMessage("Insufficient wallet balance.");
 
   const button = document.getElementById("withdrawSubmit");
   button.disabled = true;
-  button.textContent = "Submitting...";
+  button.textContent = "Processing...";
 
-  const {error} = await supabase.from("withdrawal_requests").insert({
-    user_id:currentUser.id,
-    amount,
-    payment_method:method,
-    payment_details:phone,
-    status:"pending"
-  });
+  try {
+    const { data, error } = await supabase.rpc(
+      "submit_solwind_withdrawal",
+      {
+        p_amount: amount,
+        p_payment_method: method,
+        p_payment_details: phone
+      }
+    );
 
-  button.disabled = false;
-  button.textContent = "Submit Withdrawal";
+    if (error) throw error;
 
-  if (error) return showMessage(error.message);
-  openModal("Withdrawal Submitted","<p>Your withdrawal request is pending admin approval.</p>");
+    // Refresh wallet balance
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .select("id,username,phone,balance,role,referral_code,account_status")
+      .eq("id", currentUser.id)
+      .single();
+
+    if (profileError) throw profileError;
+
+    currentProfile = profile;
+    document.getElementById("balance").textContent =
+      money(profile.balance) + " UGX";
+
+    openModal(
+      "Withdrawal Submitted",
+      "<p>Your withdrawal request has been submitted successfully.</p>" +
+      "<p>Your wallet has been updated and the request is awaiting admin approval.</p>"
+    );
+
+  } catch (error) {
+    showMessage(error.message || "Withdrawal failed.");
+  } finally {
+    const currentButton = document.getElementById("withdrawSubmit");
+
+    if (currentButton) {
+      currentButton.disabled = false;
+      currentButton.textContent = "Submit Withdrawal";
+    }
+  }
 };
+
 
 /* ADMIN SECURITY */
 function requireAdmin() {
@@ -676,9 +713,10 @@ function requireAdmin() {
     : "process_solwind_withdrawal";
 
   const { data, error } = await supabase.rpc(rpcName, {
-    p_request_id: requestId,
-    p_decision: decision
-  });
+  p_request_id: requestId,
+  p_request_type: type,
+  p_decision: decision
+});
 
   if (error) {
     showMessage(error.message, "#bd2525");
