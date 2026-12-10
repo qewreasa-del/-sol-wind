@@ -1088,9 +1088,9 @@ document.getElementById("modalContent").innerHTML = `
   if (section === "Withdraw") message = "Withdrawal requests will be connected next.";
   if (section === "Statement") message = "Your wallet statement will be connected next.";
 
-  openModal(section, `<p>${message}</p>`);
+    openModal(section, `<p>${message}</p>`);
   }
-
+};
 
 window.showSolwindTeamLevel = function(level) {
   const members = (window.solwindTeamData || []).filter(
