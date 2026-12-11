@@ -995,6 +995,19 @@ if (withdrawalError) {
   );
 }
 
+  } catch (error) {
+    showMessage(error.message || "Withdrawal failed.");
+  } finally {
+    const currentButton = document.getElementById("withdrawSubmit");
+
+    if (currentButton) {
+      currentButton.disabled = false;
+      currentButton.textContent = "Submit Withdrawal";
+    }
+  }
+};
+
+/* ADMIN SECURITY */
 
 /* ADMIN SECURITY */
 function requireAdmin() {
