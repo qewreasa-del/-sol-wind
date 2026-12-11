@@ -1101,6 +1101,12 @@ window.showAdminDeposits = async function() {
 
 
 window.showAdminWithdrawals = async function() {
+  console.log("ADMIN CHECK:", {
+  authUser: (await supabase.auth.getUser()).data.user?.id,
+  profileId: currentProfile?.id,
+  role: currentProfile?.role,
+  isAdmin: await supabase.rpc("is_solwind_admin")
+});
   if (!requireAdmin()) return;
 
   const content = document.getElementById("modalContent");
