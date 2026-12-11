@@ -1108,6 +1108,17 @@ console.log("AUTH USER ID:", authData?.user?.id);
 console.log("AUTH ERROR:", authError);
 console.log("PROFILE ID:", currentProfile?.id);
 console.log("PROFILE ROLE:", currentProfile?.role);
+  const content = document.getElementById("modalContent");
+
+content.innerHTML = `
+  <h3>Admin Diagnostic</h3>
+  <p>AUTH USER: ${authData?.user?.id || "NULL"}</p>
+  <p>AUTH ERROR: ${authError?.message || "None"}</p>
+  <p>PROFILE ID: ${currentProfile?.id || "NULL"}</p>
+  <p>PROFILE ROLE: ${currentProfile?.role || "NULL"}</p>
+`;
+
+return;
 
   const content = document.getElementById("modalContent");
   content.innerHTML = "<p>Loading pending withdrawals...</p>";
