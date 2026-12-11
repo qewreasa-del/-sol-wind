@@ -920,8 +920,7 @@ window.processAdminRequest = async function(type, requestId, decision) {
 /* ADMIN DASHBOARD */
 window.openAdminPanel = async function() {
   if (!requireAdmin()) return;
-    const { data: adminCheck, error: adminCheckError } =
-    await supabase.rpc("is_solwind_admin");
+    
 
   if (adminCheckError || adminCheck !== true) {
     openModal(
