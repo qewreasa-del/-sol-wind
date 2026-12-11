@@ -1097,33 +1097,86 @@ window.showAdminDeposits = async function() {
 
 
 /* ADMIN: PENDING WITHDRAWALS */
+
 window.showAdminWithdrawals = async function() {
   if (!requireAdmin()) return;
 
   const content = document.getElementById("modalContent");
-  content.innerHTML = "<p>Checking admin access...</p>";
+  content.innerHTML = "<p>Loading pending withdrawals...</p>";
 
-  const { data: userData } = await supabase.auth.getUser();
-  const { data: adminCheck, error: adminError } =
-    await supabase.rpc("is_solwind_admin");
-
-  const { data: rows, error: rowsError } = await supabase
+  const { data, error } = await supabase
     .from("withdrawal_requests")
-    .select("id,status")
-    .ilike("status", "pending");
+    .select("id,user_id,amount,payment_method,payment_details,status,created_at")
+    .ilike("status", "pending")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    content.innerHTML = `
+      <h3>Pending Withdrawals</h3>
+      <p style="color:red">${escapeText(error.message)}</p>
+      <button onclick="openAdminPanel()">Back to Admin</button>
+    `;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    content.innerHTML = `
+      <h3>Pending Withdrawals (0)</h3>
+      <p>No pending withdrawals found.</p>
+      <button onclick="openAdminPanel()">Back to Admin</button>
+    `;
+    return;
+  }
+
+  const ids = [...new Set(data.map(item => item.user_id))];
+
+  const { data: members, error: memberError } = await supabase
+    .from("profiles")
+    .select("id,username,phone")
+    .in("id", ids);
+
+  if (memberError) {
+    content.innerHTML = `
+      <h3>Pending Withdrawals</h3>
+      <p style="color:red">${escapeText(memberError.message)}</p>
+      <button onclick="openAdminPanel()">Back to Admin</button>
+    `;
+    return;
+  }
+
+  const memberMap = Object.fromEntries(
+    (members || []).map(member => [member.id, member])
+  );
 
   content.innerHTML = `
-    <h3>Withdrawal Diagnostic</h3>
-    <p>AUTH USER: ${escapeText(userData.user?.id || "None")}</p>
-    <p>PROFILE ID: ${escapeText(currentProfile?.id || "None")}</p>
-    <p>PROFILE ROLE: ${escapeText(currentProfile?.role || "None")}</p>
-    <p>ADMIN FUNCTION: ${adminError ? escapeText(adminError.message) : String(adminCheck)}</p>
-    <p>WITHDRAWAL ROWS: ${rowsError ? escapeText(rowsError.message) : (rows?.length ?? 0)}</p>
+    <h3>💸 Pending Withdrawals (${data.length})</h3>
+
+    ${data.map(item => {
+      const member = memberMap[item.user_id] || {};
+
+      return `
+        <div class="pending-item">
+          <strong>${escapeText(member.username || "Unknown member")}</strong>
+          <p>Phone: ${escapeText(member.phone || "Not available")}</p>
+          <p>Amount: <strong>${money(item.amount)} UGX</strong></p>
+          <p>Method: ${escapeText(item.payment_method || "")}</p>
+          <p>Payment Details: ${escapeText(item.payment_details || "")}</p>
+          <p>Status: ${escapeText(item.status || "")}</p>
+
+          <button onclick="processAdminRequest('withdrawal','${item.id}','approved')">
+            ✓ Approve
+          </button>
+
+          <button onclick="processAdminRequest('withdrawal','${item.id}','rejected')">
+            ✕ Reject
+          </button>
+        </div>
+      `;
+    }).join("")}
+
     <button onclick="openAdminPanel()">Back to Admin</button>
   `;
 };
-
-
 
 
 
