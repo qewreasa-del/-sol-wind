@@ -205,7 +205,18 @@ font-size:35px;cursor:pointer;
   <div class="nav-item" onclick="navigate('Team',this)"><span class="nav-icon">♧</span>Team</div>
   <div class="nav-item" onclick="navigate('Solar',this)"><span class="nav-icon">☀</span>Solar</div>
   <div class="nav-item" onclick="navigate('Statement',this)"><span class="nav-icon">▤</span>Statement</div>
-  <div class="nav-item" onclick="navigate('Profile',this)"><span class="nav-icon">♙</span>Profile</div>
+  <div style="display:flex;align-items:center;gap:10px">
+
+  <div class="circle"
+       onclick="openProfile()"
+       title="My Profile">♙</div>
+
+  <div class="circle"
+       onclick="openCustomerSupport()"
+       title="Customer Support"
+       style="font-size:25px">☎</div>
+
+  </div>
 </nav>
 </div>
 
@@ -1668,6 +1679,25 @@ async function startSolWind() {
     showWelcome();
   }
 }
+  window.openCustomerSupport = function() {
+  openModal("☎ CUSTOMER SUPPORT", `
+    <div style="background:#e0edc4;padding:20px;border-radius:16px">
+      <h3>SOL WIND SUPPORT</h3>
+      <p>We are here to help you.</p>
+      <h2>0707972328</h2>
+
+      <button style="width:100%"
+        onclick="window.open('https://wa.me/256707972328','_blank')">
+        WhatsApp Support
+      </button>
+
+      <button style="width:100%"
+        onclick="window.location.href='tel:+256707972328'">
+        Call Support
+      </button>
+    </div>
+  `);
+};
 
 supabase.auth.onAuthStateChange((event, session) => {
   if (event === "SIGNED_OUT") {
