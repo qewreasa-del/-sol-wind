@@ -838,7 +838,8 @@ function requireAdmin() {
   }
   return true;
 }
-  window.processAdminRequest = async function(type, requestId, decision) {
+  
+window.processAdminRequest = async function(type, requestId, decision) {
   if (!requireAdmin()) return;
 
   if (!["deposit", "withdrawal"].includes(type)) return;
@@ -854,32 +855,32 @@ function requireAdmin() {
     ? "process_solwind_deposit"
     : "process_solwind_withdrawal";
 
-  const rpcArgs = type === "deposit"
-  ? {
-      p_request_id: requestId,
-      p_request_type: type,
-      p_decision: decision
+  const rpcArgs = {
+    p_request_id: requestId,
+    p_decision: decision
+  };
+
+  try {
+    const { data, error } = await supabase.rpc(rpcName, rpcArgs);
+
+    if (error) throw error;
+
+    showMessage(
+      data || (label + " " + decision + " successfully"),
+      "#087c16"
+    );
+
+    if (type === "deposit") {
+      await window.showAdminDeposits();
+    } else {
+      await window.showAdminWithdrawals();
     }
-  : {
-      p_request_id: requestId,
-      p_decision: decision
-    };
 
-const { data, error } = await supabase.rpc(rpcName, rpcArgs);
-
-  if (error) {
-    showMessage(error.message, "#bd2525");
-    return;
+  } catch (error) {
+    showMessage(error.message || "Request processing failed.", "#bd2525");
   }
-
-  if (type === "deposit") {
-    await window.showAdminDeposits();
-  } else {
-    await window.showAdminWithdrawals();
-  }
-
-  showMessage(data || (label + " " + decision + " successfully"), "#087c16");
 };
+
   window.openNotifications = async function() {
   if (!currentUser) {
     window.showAuth("login");
