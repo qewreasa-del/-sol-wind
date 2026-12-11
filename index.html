@@ -125,6 +125,25 @@ font-size:35px;cursor:pointer;
 .modal-box .message{font-size:14px;min-height:20px;margin:10px 0;color:#9b2424}
 .modal-box .switch{background:transparent;color:var(--green);text-decoration:underline}
 .notice{font-size:12px;color:#6c6c56;margin:12px 0}
+  .withdrawal-countdown {
+  background:linear-gradient(135deg,#075b12,#159e17);
+  color:white;
+  padding:22px 12px;
+  border-radius:18px;
+  margin:12px 0;
+}
+.withdrawal-countdown .time {
+  font-size:48px;
+  font-weight:900;
+  color:#ffdc35;
+  margin:8px 0;
+  font-variant-numeric:tabular-nums;
+}
+.withdrawal-countdown .status {
+  color:#ffdc35;
+  font-weight:bold;
+  font-size:14px;
+}
 
 /* ADMIN */
 .admin-header{background:linear-gradient(135deg,#075b12,#159e17);padding:20px;border-radius:18px;color:white;text-align:left;margin-bottom:15px}
@@ -238,6 +257,96 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let currentUser = null;
 let currentProfile = null;
+  let withdrawalTimerInterval = null;
+
+window.showWithdrawalProcessing = function(createdAt, amount) {
+  if (withdrawalTimerInterval) {
+    clearInterval(withdrawalTimerInterval);
+  }
+
+  openModal("Withdrawal Processing", `
+    <div class="withdrawal-countdown">
+      <div style="font-size:14px">TIME REMAINING</div>
+      <div class="time" id="withdrawalTimer">15:00</div>
+      <div class="status" id="withdrawalTimerStatus">
+        PENDING PAYMENT
+      </div>
+    </div>
+
+    <p>Your withdrawal request has been received.</p>
+    <p>Please wait while your payment is processed.</p>
+    <p>Withdrawal Amount:
+      <strong>${money(amount)} UGX</strong>
+    </p>
+
+    <p id="withdrawalTimerMessage" style="
+      background:#e0edc4;
+      padding:12px;
+      border-radius:12px;
+      color:#173b18;
+      font-size:13px;
+    ">
+      Your 15-minute processing time has started.
+    </p>
+  `);
+
+  function updateTimer() {
+    const timer = document.getElementById("withdrawalTimer");
+    const status = document.getElementById("withdrawalTimerStatus");
+    const message = document.getElementById("withdrawalTimerMessage");
+
+    if (!timer || !status || !message) {
+      clearInterval(withdrawalTimerInterval);
+      return;
+    }
+
+    const elapsed = Date.now() - new Date(createdAt).getTime();
+    const remaining = Math.max(0, 15 * 60 * 1000 - elapsed);
+    const totalSeconds = Math.ceil(remaining / 1000);
+
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+
+    timer.textContent =
+      String(minutes).padStart(2, "0") + ":" +
+      String(seconds).padStart(2, "0");
+
+    if (remaining <= 0) {
+      timer.textContent = "00:00";
+      status.textContent = "AWAITING PAYMENT CONFIRMATION";
+      message.textContent =
+        "Your 15-minute processing time has ended. Your payment is awaiting confirmation.";
+      clearInterval(withdrawalTimerInterval);
+    }
+  }
+
+  updateTimer();
+  withdrawalTimerInterval = setInterval(updateTimer, 1000);
+};
+
+
+/* Restore the latest pending withdrawal after dashboard refresh */
+async function restorePendingWithdrawalPopup() {
+  if (!currentUser) return;
+
+  const { data, error } = await supabase
+    .from("withdrawal_requests")
+    .select("amount,created_at,status")
+    .eq("user_id", currentUser.id)
+    .ilike("status", "pending")
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Could not restore withdrawal countdown:", error);
+    return;
+  }
+
+  if (data && data.created_at) {
+    window.showWithdrawalProcessing(data.created_at, data.amount);
+  }
+  }
 
 const incomingReferralCode =
   new URLSearchParams(window.location.search).get("ref")?.trim().toUpperCase() || "";
@@ -505,8 +614,14 @@ async function loadUser(user) {
     data.role === "admin" ? "block" : "none";
 
   showDashboard();
-  await loadPackages();
-  return true;
+await loadPackages();
+
+// Restore any pending withdrawal countdown after login or refresh.
+setTimeout(() => {
+  restorePendingWithdrawalPopup();
+}, 800);
+
+return true;
 }
 
 /* SOLAR PACKAGES */
@@ -850,25 +965,35 @@ window.submitWithdrawalRequest = async function() {
     document.getElementById("balance").textContent =
       money(profile.balance) + " UGX";
 
-    openModal(
-      "Withdrawal Submitted",
-      "<p>Your withdrawal request has been submitted successfully.</p>" +
-      "<p>Amount: <strong>" + money(amount) + " UGX</strong></p>" +
-      "<p>Account Name: <strong>" + escapeText(accountName) + "</strong></p>" +
-      "<p>Your request is awaiting admin approval.</p>"
-    );
+  const { data: withdrawal, error: withdrawalError } = await supabase
+  .from("withdrawal_requests")
+  .select("id,amount,created_at,status")
+  .eq("user_id", currentUser.id)
+  .ilike("status", "pending")
+  .order("created_at", { ascending: false })
+  .limit(1)
+  .maybeSingle();
 
-  } catch (error) {
-    showMessage(error.message || "Withdrawal failed.");
-  } finally {
-    const currentButton = document.getElementById("withdrawSubmit");
-
-    if (currentButton) {
-      currentButton.disabled = false;
-      currentButton.textContent = "Submit Withdrawal";
-    }
-  }
-};
+if (withdrawalError) {
+  openModal(
+    "Withdrawal Submitted",
+    "<p>Your withdrawal request has been submitted successfully.</p>" +
+    "<p>Amount: <strong>" + money(amount) + " UGX</strong></p>" +
+    "<p>Account Name: <strong>" + escapeText(accountName) + "</strong></p>" +
+    "<p>Your request is awaiting admin approval.</p>"
+  );
+} else if (withdrawal && withdrawal.created_at) {
+  window.showWithdrawalProcessing(
+    withdrawal.created_at,
+    withdrawal.amount
+  );
+} else {
+  openModal(
+    "Withdrawal Submitted",
+    "<p>Your withdrawal request has been submitted successfully.</p>" +
+    "<p>Your request is awaiting admin approval.</p>"
+  );
+}
 
 
 /* ADMIN SECURITY */
