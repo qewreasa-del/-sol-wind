@@ -1101,6 +1101,13 @@ window.showAdminDeposits = async function() {
 
 window.showAdminWithdrawals = async function() {
   if (!requireAdmin()) return;
+  const { data: authData, error: authError } =
+  await supabase.auth.getUser();
+
+console.log("AUTH USER ID:", authData?.user?.id);
+console.log("AUTH ERROR:", authError);
+console.log("PROFILE ID:", currentProfile?.id);
+console.log("PROFILE ROLE:", currentProfile?.role);
 
   const content = document.getElementById("modalContent");
   content.innerHTML = "<p>Loading pending withdrawals...</p>";
