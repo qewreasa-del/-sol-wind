@@ -762,6 +762,36 @@ window.submitDepositRequest = async function() {
 
 
 /* WITHDRAWAL REQUEST */
+  window.updateWithdrawalCalculation = function() {
+  const amount = Number(
+    document.getElementById("withdrawAmount")?.value || 0
+  );
+
+  const deduction = amount * 0.10;
+  const receive = amount - deduction;
+
+  const display = document.getElementById("withdrawCalculation");
+  if (!display) return;
+
+  display.innerHTML = `
+    <p>Withdrawal amount:
+      <strong>${money(amount)} UGX</strong>
+    </p>
+
+    <p>SOL WIND deduction (10%):
+      <strong style="color:#bd2525">
+        ${money(deduction)} UGX
+      </strong>
+    </p>
+
+    <p style="font-size:17px;margin-top:8px">
+      You will receive:
+      <strong style="color:#087c16">
+        ${money(receive)} UGX
+      </strong>
+    </p>
+  `;
+};
 window.submitWithdrawalRequest = async function() {
   if (!currentUser || !currentProfile)
     return showMessage("Please login again.");
@@ -1479,8 +1509,29 @@ const myReferralLink = myReferralCode
     </div>
 
     <div style="background:#fff9dc;padding:16px;border-radius:15px;margin-top:12px;text-align:left">
-      <label>Withdrawal Amount (UGX)</label>
-      <input id="withdrawAmount" type="number" min="2000" step="1" placeholder="Minimum 2,000">
+  <label>Withdrawal Amount (UGX)</label>
+
+  <input
+    id="withdrawAmount"
+    type="number"
+    min="2000"
+    step="1"
+    placeholder="Minimum 2,000"
+    oninput="updateWithdrawalCalculation()"
+  >
+
+  <div id="withdrawCalculation" style="
+    background:#e0edc4;
+    padding:14px;
+    border-radius:12px;
+    margin-top:10px;
+    color:#173b18;
+  ">
+    <p>Withdrawal amount: <strong>0 UGX</strong></p>
+    <p>SOL WIND deduction (10%): <strong>0 UGX</strong></p>
+    <p>You will receive: <strong>0 UGX</strong></p>
+  </div>
+</div>
 
       <label>Payment Method</label>
       <select id="withdrawMethod">
