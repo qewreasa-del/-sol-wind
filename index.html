@@ -918,15 +918,19 @@ window.processAdminRequest = async function(type, requestId, decision) {
 };
 
 /* ADMIN DASHBOARD */
+
 window.openAdminPanel = async function() {
   if (!requireAdmin()) return;
-    
+
+  // Verify admin permission using the logged-in session.
+  const { data: adminCheck, error: adminCheckError } =
+    await supabase.rpc("is_solwind_admin");
 
   if (adminCheckError || adminCheck !== true) {
     openModal(
       "Admin Permission Check",
-      "<p style='color:red'>Admin check failed: " +
-      escapeText(adminCheckError?.message || "The function returned false") +
+      "<p style='color:red'>" +
+      escapeText(adminCheckError?.message || "Admin permission returned false.") +
       "</p>"
     );
     return;
@@ -942,9 +946,13 @@ window.openAdminPanel = async function() {
   `);
 
   const results = await Promise.all([
-    supabase.from("profiles").select("id",{count:"exact",head:true}),
-    supabase.from("deposit_requests").select("id",{count:"exact",head:true}).ilike("status","pending"),
-    supabase.from("withdrawal_requests").select("id",{count:"exact",head:true}).ilike("status","pending")
+    supabase.from("profiles").select("id", {count:"exact", head:true}),
+    supabase.from("deposit_requests")
+      .select("id", {count:"exact", head:true})
+      .ilike("status", "pending"),
+    supabase.from("withdrawal_requests")
+      .select("id", {count:"exact", head:true})
+      .ilike("status", "pending")
   ]);
 
   const errors = results.filter(result => result.error);
@@ -968,30 +976,48 @@ window.openAdminPanel = async function() {
     </div>
 
     <div class="admin-grid">
-      <div class="admin-stat green">
+      <div class="admin-stat">
         <div class="stat-label">👥 TOTAL REGISTERED</div>
         <div class="number">${registered}</div>
       </div>
+
       <div class="admin-stat yellow">
         <div class="stat-label">💳 PENDING DEPOSITS</div>
         <div class="number">${deposits}</div>
       </div>
+
       <div class="admin-stat blue">
         <div class="stat-label">💸 PENDING WITHDRAWALS</div>
         <div class="number">${withdrawals}</div>
       </div>
-      <div class="admin-stat green">
+
+      <div class="admin-stat">
         <div class="stat-label">⚙ ACCOUNT MANAGEMENT</div>
         <div class="number">Manage</div>
       </div>
     </div>
 
-    <button class="admin-section-btn" onclick="showAdminDeposits()">💳 View Pending Deposits (${deposits})</button>
-    <button class="admin-section-btn" onclick="showAdminWithdrawals()">💸 View Pending Withdrawals (${withdrawals})</button>
-    <button class="admin-section-btn" onclick="showAdminAccounts()">👥 Account Management</button>
-    <button class="admin-back" onclick="closeModal()">Close Admin Panel</button>
+    <button class="admin-section-btn"
+      onclick="showAdminDeposits()">
+      💳 View Pending Deposits (${deposits})
+    </button>
+
+    <button class="admin-section-btn"
+      onclick="showAdminWithdrawals()">
+      💸 View Pending Withdrawals (${withdrawals})
+    </button>
+
+    <button class="admin-section-btn"
+      onclick="showAdminAccounts()">
+      👥 Account Management
+    </button>
+
+    <button class="admin-back" onclick="closeModal()">
+      Close Admin Panel
+    </button>
   `;
 };
+
 
 
 /* ADMIN: PENDING DEPOSITS */
@@ -1093,11 +1119,11 @@ window.showAdminDeposits = async function() {
 
 
 /* ADMIN: PENDING WITHDRAWALS */
+
 window.showAdminWithdrawals = async function() {
   if (!requireAdmin()) return;
 
   const content = document.getElementById("modalContent");
-
   content.innerHTML = "<p>Loading pending withdrawals...</p>";
 
   const { data, error } = await supabase
@@ -1107,6 +1133,7 @@ window.showAdminWithdrawals = async function() {
     .order("created_at", { ascending: false });
 
   if (error) {
+    console.error("Withdrawal loading error:", error);
     content.innerHTML = `
       <h3>Pending Withdrawals</h3>
       <p style="color:red">${escapeText(error.message)}</p>
@@ -1115,10 +1142,15 @@ window.showAdminWithdrawals = async function() {
     return;
   }
 
+  console.log("Pending withdrawal rows returned:", data?.length || 0);
+
   if (!data || data.length === 0) {
     content.innerHTML = `
       <h3>Pending Withdrawals (0)</h3>
-      <p>No pending withdrawals found.</p>
+      <p>No pending withdrawals were returned by Supabase.</p>
+      <p style="font-size:12px;color:#777">
+        The database permission or status filter may need checking.
+      </p>
       <button onclick="openAdminPanel()">Back to Admin</button>
     `;
     return;
@@ -1180,6 +1212,7 @@ window.showAdminWithdrawals = async function() {
     <button onclick="openAdminPanel()">Back to Admin</button>
   `;
 };
+
 
 
 /* ADMIN: ACCOUNT MANAGEMENT */
