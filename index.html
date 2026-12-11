@@ -258,6 +258,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentUser = null;
 let currentProfile = null;
   let withdrawalTimerInterval = null;
+  let adminWithdrawalTimerInterval = null;
 
 window.showWithdrawalProcessing = function(createdAt, amount) {
   if (withdrawalTimerInterval) {
@@ -1277,8 +1278,13 @@ window.showAdminDeposits = async function() {
 
 /* ADMIN: PENDING WITHDRAWALS */
 
+
 window.showAdminWithdrawals = async function() {
   if (!requireAdmin()) return;
+
+  if (adminWithdrawalTimerInterval) {
+    clearInterval(adminWithdrawalTimerInterval);
+  }
 
   const content = document.getElementById("modalContent");
   content.innerHTML = "<p>Loading pending withdrawals...</p>";
@@ -1336,17 +1342,60 @@ window.showAdminWithdrawals = async function() {
       return `
         <div class="pending-item">
           <strong>${escapeText(member.username || "Unknown member")}</strong>
-          <p>Phone: ${escapeText(member.phone || "Not available")}</p>
-          <p>Amount: <strong>${money(item.amount)} UGX</strong></p>
-          <p>Method: ${escapeText(item.payment_method || "")}</p>
-          <p>Payment Details: ${escapeText(item.payment_details || "")}</p>
-          <p>Status: ${escapeText(item.status || "")}</p>
 
-          <button onclick="processAdminRequest('withdrawal','${item.id}','approved')">
+          <p>Phone: ${escapeText(member.phone || "Not available")}</p>
+
+          <p>Amount:
+            <strong>${money(item.amount)} UGX</strong>
+          </p>
+
+          <p>Method: ${escapeText(item.payment_method || "")}</p>
+
+          <p>Payment Details:
+            ${escapeText(item.payment_details || "")}
+          </p>
+
+          <p>Status:
+            <strong style="color:#a16b00">PENDING</strong>
+          </p>
+
+          <div style="
+            background:#e0edc4;
+            padding:12px;
+            border-radius:12px;
+            margin:12px 0;
+            text-align:center;
+          ">
+            <p style="font-weight:bold;color:#075b12">
+              ⏳ REMAINING PROCESSING TIME
+            </p>
+
+            <div
+              class="admin-withdrawal-timer"
+              data-created-at="${escapeText(item.created_at || "")}"
+              style="
+                font-size:30px;
+                font-weight:900;
+                color:#087c16;
+                font-variant-numeric:tabular-nums;
+              "
+            >15:00</div>
+
+            <p class="admin-withdrawal-timer-status"
+              style="font-size:12px;color:#526b51">
+              Processing payment...
+            </p>
+          </div>
+
+          <button
+            onclick="processAdminRequest('withdrawal','${item.id}','approved')"
+            style="background:#087c16;color:white">
             ✓ Approve
           </button>
 
-          <button onclick="processAdminRequest('withdrawal','${item.id}','rejected')">
+          <button
+            onclick="processAdminRequest('withdrawal','${item.id}','rejected')"
+            style="background:#bd2525;color:white">
             ✕ Reject
           </button>
         </div>
@@ -1355,7 +1404,60 @@ window.showAdminWithdrawals = async function() {
 
     <button onclick="openAdminPanel()">Back to Admin</button>
   `;
+
+  function updateAdminWithdrawalTimers() {
+    const timers = content.querySelectorAll(".admin-withdrawal-timer");
+
+    if (!timers.length) {
+      clearInterval(adminWithdrawalTimerInterval);
+      return;
+    }
+
+    timers.forEach(timer => {
+      const createdAt = new Date(timer.dataset.createdAt).getTime();
+
+      if (!Number.isFinite(createdAt)) {
+        timer.textContent = "--:--";
+        return;
+      }
+
+      const elapsed = Date.now() - createdAt;
+      const remaining = Math.max(0, 15 * 60 * 1000 - elapsed);
+      const totalSeconds = Math.ceil(remaining / 1000);
+
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+
+      timer.textContent =
+        String(minutes).padStart(2, "0") + ":" +
+        String(seconds).padStart(2, "0");
+
+      const status = timer.nextElementSibling;
+
+      if (remaining <= 0) {
+        timer.textContent = "00:00";
+        timer.style.color = "#bd2525";
+
+        if (status) {
+          status.textContent = "Awaiting payment confirmation";
+          status.style.color = "#bd2525";
+        }
+      } else {
+        if (status) {
+          status.textContent = "Processing payment...";
+        }
+      }
+    });
+  }
+
+  updateAdminWithdrawalTimers();
+
+  adminWithdrawalTimerInterval = setInterval(
+    updateAdminWithdrawalTimers,
+    1000
+  );
 };
+
 
 
 
