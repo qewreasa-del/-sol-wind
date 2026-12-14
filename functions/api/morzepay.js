@@ -48,9 +48,9 @@ export async function onRequestPost({ request, env }) {
     const amount = Number(body.amount);
     const msisdn = String(body.msisdn || "").trim();
 
-    if (!Number.isInteger(amount) || amount < 500 || amount > 5000000) {
+    if (!Number.isInteger(amount) || amount < 5000 || amount > 5000000) {
       return Response.json(
-        { success: false, message: "Amount must be UGX 500–5,000,000." },
+        { success: false, message: "Amount must be UGX 5,000–5,000,000." },
         { status: 400 }
       );
     }
@@ -145,9 +145,14 @@ export async function onRequestPost({ request, env }) {
       { status: paymentResponse.status }
     );
 
-  } catch (error) {
+    } catch (error) {
+    console.error("SOL WIND Morzepay error:", error);
+
     return Response.json(
-      { success: false, message: "Payment request failed. Check payment status before retrying." },
+      {
+        success: false,
+        message: error.message || "Unknown payment error."
+      },
       { status: 500 }
     );
   }
