@@ -847,35 +847,68 @@ window.copyDepositNumber = async function(number) {
 };
 
 /* DEPOSIT REQUEST */
+
 window.submitDepositRequest = async function() {
   if (!currentUser) return showMessage("Please login again.");
 
-  const amount = Number(document.getElementById("depositAmount").value);
-  const method = document.getElementById("depositMethod").value;
-  const reference = document.getElementById("depositReference").value.trim();
+  const amount = Number(document.getElementById("depositAmount")?.value);
+  const msisdn = document.getElementById("depositPhone")?.value.trim();
 
-  if (!amount || amount <= 0) return showMessage("Enter a valid deposit amount.");
-  if (!method) return showMessage("Select MTN or Airtel.");
-  if (!reference) return showMessage("Enter your transaction ID.");
+  if (!Number.isInteger(amount) || amount < 5000 || amount > 5000000) {
+    return showMessage("Minimum deposit is UGX 5,000. Maximum is UGX 5,000,000.");
+  }
+
+  if (!msisdn || !/^(?:\+?256|0)7\d{8}$/.test(msisdn.replace(/\s+/g, ""))) {
+    return showMessage("Enter a valid Ugandan mobile money number.");
+  }
 
   const button = document.getElementById("depositSubmit");
   button.disabled = true;
-  button.textContent = "Submitting...";
+  button.textContent = "Sending payment request...";
 
-  const {error} = await supabase.from("deposit_requests").insert({
-    user_id:currentUser.id,
-    amount,
-    payment_method:method,
-    payment_reference:reference,
-    status:"pending"
-  });
+  try {
+    const { data, error } = await supabase.auth.getSession();
+    if (error) throw error;
 
-  button.disabled = false;
-  button.textContent = "✓ Submit Deposit";
+    const token = data.session?.access_token;
+    if (!token) throw new Error("Session expired. Please log in again.");
 
-  if (error) return showMessage(error.message);
-  openModal("Deposit Submitted","<p>Your request is awaiting payment verification by the admin.</p>");
+    const response = await fetch("/api/morzepay", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        amount,
+        msisdn: msisdn.replace(/\s+/g, "")
+      })
+    });
+
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(result.error || result.message || "Payment request failed.");
+    }
+
+    openModal("Payment Request Sent", `
+      <p>Amount: <strong>UGX ${amount.toLocaleString()}</strong></p>
+      <p>Check your phone for the mobile money payment prompt.</p>
+      <p>Approve the payment to complete your deposit.</p>
+      <p>Your wallet will be credited after payment confirmation.</p>
+    `);
+
+  } catch (error) {
+    showMessage(error.message || "Payment request failed.");
+  } finally {
+    const currentButton = document.getElementById("depositSubmit");
+    if (currentButton) {
+      currentButton.disabled = false;
+      currentButton.textContent = "Request Payment";
+    }
+  }
 };
+
 
 
 /* WITHDRAWAL REQUEST */
