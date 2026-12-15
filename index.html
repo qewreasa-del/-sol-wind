@@ -937,6 +937,7 @@ if (referenceInput) referenceInput.value = "";
 
 /* SOL WIND DEPOSIT PAYMENT DETAILS */
 
+  
 window.updateDepositDetails = function() {
   const method = document.getElementById("depositMethod")?.value;
   const box = document.getElementById("depositPaymentDetails");
@@ -948,18 +949,32 @@ window.updateDepositDetails = function() {
       <strong>Airtel Money</strong>
       <p>Number: 0707972328</p>
       <p>Account: Jackline Tugumisirize</p>
+      <button onclick="copyPaymentNumber('0707972328', this)">
+        COPY NUMBER
+      </button>
     `;
   } else if (method === "MTN") {
     box.innerHTML = `
       <strong>MTN Mobile Money</strong>
       <p>Number: 0769085531</p>
       <p>Account: Hellen Asiimirwe</p>
+      <button onclick="copyPaymentNumber('0769085531', this)">
+        COPY NUMBER
+      </button>
     `;
   } else {
     box.textContent = "Select a payment method to see payment details.";
   }
 };
 
+window.copyPaymentNumber = async function(number, button) {
+  try {
+    await navigator.clipboard.writeText(number);
+    button.textContent = "COPIED ✓";
+  } catch (error) {
+    alert("Copy failed. Please copy the number manually: " + number);
+  }
+};
 
 
 
