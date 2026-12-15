@@ -1837,6 +1837,38 @@ window.updateDepositDetails = function() {
   }
 };
 </script>
+  
+  } else if (section === "Deposit") {
+  openModal("Make a Deposit", `
+    <div class="form-group">
+      <label>Payment Method</label>
+      <select id="depositMethod" onchange="updateDepositDetails()">
+        <option value="">Select Method</option>
+        <option value="Airtel">Airtel Money</option>
+        <option value="MTN">MTN Mobile Money</option>
+      </select>
+    </div>
+
+    <div id="depositPaymentDetails">
+      Select a payment method to see payment details.
+    </div>
+
+    <div class="form-group">
+      <label>Amount (UGX)</label>
+      <input id="depositAmount" type="number"
+        min="5000" max="5000000" placeholder="Enter amount">
+    </div>
+
+    <div class="form-group">
+      <label>Transaction ID</label>
+      <input id="depositReference" type="text"
+        placeholder="Enter mobile money transaction ID">
+    </div>
+
+    <button id="depositSubmit" onclick="submitDepositRequest()">
+      Submit Deposit
+    </button>
+  `);
 
 
 
