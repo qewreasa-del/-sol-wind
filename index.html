@@ -907,8 +907,11 @@ window.submitDepositRequest = async function() {
       `
     );
 
-    document.getElementById("depositAmount").value = "";
-    document.getElementById("depositReference").value = "";
+    document.getElementById("depositAmount")?.value && 
+(document.getElementById("depositAmount").value = "");
+
+document.getElementById("depositReference")?.value &&
+(document.getElementById("depositReference").value = "");
 
   } catch (error) {
     showMessage(error.message || "Deposit request failed.");
