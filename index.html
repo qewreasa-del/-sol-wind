@@ -201,7 +201,7 @@ font-size:35px;cursor:pointer;
   </div>
 
   <div class="actions">
-    <button class="action" onclick="openSection('Add Funds')"><span class="symbol">▣$</span>Add Funds</button>
+    <button class="action" onclick="openSection('Deposit')">
     <button class="action" onclick="openSection('Withdraw')"><span class="symbol">⇄</span>Withdraw</button>
     <button class="action" onclick="openSection('Team')"><span class="symbol">☷</span>Team</button>
     <button class="action" onclick="openSection('Investment')"><span class="symbol">☀</span>My Investments</button>
@@ -1793,9 +1793,9 @@ const myReferralLink = myReferralCode
             <button onclick="showSolwindTeamLevel(${level.number})">View Members</button>
           </div>
         `;
-      }).join("")}
-    
-  
+            }).join("")}
+    `;
+
   } else if (section === "Deposit") {
   openModal("Make a Deposit", `
     <div class="form-group">
