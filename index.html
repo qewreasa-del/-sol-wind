@@ -1774,35 +1774,70 @@ const myReferralLink = myReferralCode
     `;
 
   
-} else if (section === "Add Funds") {
-  openModal("Add Funds", `
-    <div style="background:linear-gradient(135deg,#075b12,#168b20);padding:18px;border-radius:18px;color:white;text-align:left">
-      <h3 style="color:#ffdc35">💳 Add Funds with Mobile Money</h3>
-      <p>Minimum deposit: <strong>UGX 5,000</strong></p>
-      <p>Enter your mobile money number. Morzepay will send a payment prompt to your phone.</p>
-    </div>
 
-    <div style="background:#fff9dc;padding:16px;border-radius:15px;margin-top:14px;text-align:left">
-      <label>Deposit Amount (UGX)</label>
-      <input id="depositAmount" type="number" min="5000" max="5000000" step="1" placeholder="Minimum 5,000">
+<div style="padding:15px;background:#fff9dc;border-radius:18px">
 
-      <label>Mobile Money Network</label>
-      <select id="depositMethod">
-        <option value="">Select network</option>
-        <option value="MTN">MTN Mobile Money</option>
-        <option value="Airtel">Airtel Money</option>
-      </select>
+  <h3 style="color:#087c16;text-align:center">SOL WIND DEPOSIT</h3>
 
-      <label>Mobile Money Number</label>
-      <input id="depositPhone" type="tel" placeholder="07XXXXXXXX or +2567XXXXXXXX" autocomplete="tel">
+  <label>Choose Payment Method</label>
+  <select id="depositMethod" onchange="updateDepositDetails()" 
+    style="width:100%;padding:13px;border-radius:10px;margin:8px 0">
+    <option value="">Select payment method</option>
+    <option value="Airtel">Airtel Money</option>
+    <option value="MTN">MTN Mobile Money</option>
+  </select>
 
-      <button type="button" id="depositSubmit" onclick="window.submitDepositRequest()" style="width:100%">Request Payment</button>
+  <div id="depositPaymentDetails"
+    style="background:#e0edc4;padding:14px;border-radius:12px;margin:10px 0">
+    Select a payment method to see payment details.
+  </div>
 
-      <p style="font-size:12px;color:#526b51">
-        Only approve the payment prompt if the amount is correct.
-      </p>
-    </div>
-  `);
+  <label>Deposit Amount (UGX)</label>
+  <input id="depositAmount" type="number" min="5000" max="5000000"
+    placeholder="Enter amount">
+
+  <label>Your Mobile Money Number</label>
+  <input id="depositPhone" type="tel"
+    placeholder="Enter sender phone number">
+
+  <label>Transaction ID</label>
+  <input id="depositReference" type="text"
+    placeholder="Enter transaction ID">
+
+  <button id="depositSubmit" onclick="submitDepositRequest()"
+    style="width:100%;padding:15px;background:#087c16;color:white;
+    border:0;border-radius:25px;font-weight:bold">
+    Submit Deposit
+  </button>
+
+  <p style="font-size:12px;margin-top:12px;color:#526b51">
+    Your deposit will be credited after administrator verification.
+  </p>
+</div>
+
+<script>
+window.updateDepositDetails = function() {
+  const method = document.getElementById("depositMethod").value;
+  const box = document.getElementById("depositPaymentDetails");
+
+  if (method === "Airtel") {
+    box.innerHTML = `
+      <strong>Airtel Money</strong>
+      <p>Number: 0707972328</p>
+      <p>Account: Jackline Tugumisirize</p>
+    `;
+  } else if (method === "MTN") {
+    box.innerHTML = `
+      <strong>MTN Mobile Money</strong>
+      <p>Number: 0769085531</p>
+      <p>Account: Hellen Asiimirwe</p>
+    `;
+  } else {
+    box.textContent = "Select a payment method to see payment details.";
+  }
+};
+</script>
+
 
 
   } else if (section === "Withdraw") {
