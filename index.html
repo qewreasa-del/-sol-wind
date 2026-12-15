@@ -1771,72 +1771,7 @@ const myReferralLink = myReferralCode
           </div>
         `;
       }).join("")}
-    `;
-
-  
-
-<div style="padding:15px;background:#fff9dc;border-radius:18px">
-
-  <h3 style="color:#087c16;text-align:center">SOL WIND DEPOSIT</h3>
-
-  <label>Choose Payment Method</label>
-  <select id="depositMethod" onchange="updateDepositDetails()" 
-    style="width:100%;padding:13px;border-radius:10px;margin:8px 0">
-    <option value="">Select payment method</option>
-    <option value="Airtel">Airtel Money</option>
-    <option value="MTN">MTN Mobile Money</option>
-  </select>
-
-  <div id="depositPaymentDetails"
-    style="background:#e0edc4;padding:14px;border-radius:12px;margin:10px 0">
-    Select a payment method to see payment details.
-  </div>
-
-  <label>Deposit Amount (UGX)</label>
-  <input id="depositAmount" type="number" min="5000" max="5000000"
-    placeholder="Enter amount">
-
-  <label>Your Mobile Money Number</label>
-  <input id="depositPhone" type="tel"
-    placeholder="Enter sender phone number">
-
-  <label>Transaction ID</label>
-  <input id="depositReference" type="text"
-    placeholder="Enter transaction ID">
-
-  <button id="depositSubmit" onclick="submitDepositRequest()"
-    style="width:100%;padding:15px;background:#087c16;color:white;
-    border:0;border-radius:25px;font-weight:bold">
-    Submit Deposit
-  </button>
-
-  <p style="font-size:12px;margin-top:12px;color:#526b51">
-    Your deposit will be credited after administrator verification.
-  </p>
-</div>
-
-<script>
-window.updateDepositDetails = function() {
-  const method = document.getElementById("depositMethod").value;
-  const box = document.getElementById("depositPaymentDetails");
-
-  if (method === "Airtel") {
-    box.innerHTML = `
-      <strong>Airtel Money</strong>
-      <p>Number: 0707972328</p>
-      <p>Account: Jackline Tugumisirize</p>
-    `;
-  } else if (method === "MTN") {
-    box.innerHTML = `
-      <strong>MTN Mobile Money</strong>
-      <p>Number: 0769085531</p>
-      <p>Account: Hellen Asiimirwe</p>
-    `;
-  } else {
-    box.textContent = "Select a payment method to see payment details.";
-  }
-};
-</script>
+    
   
   } else if (section === "Deposit") {
   openModal("Make a Deposit", `
