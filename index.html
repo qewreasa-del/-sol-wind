@@ -1053,6 +1053,7 @@ function requireAdmin() {
   return true;
 }
   
+
 window.processAdminRequest = async function(type, requestId, decision) {
   if (!requireAdmin()) return;
 
@@ -1065,16 +1066,40 @@ window.processAdminRequest = async function(type, requestId, decision) {
     return;
   }
 
-  const rpcName = type === "deposit"
-    ? "process_solwind_deposit"
-    : "process_solwind_withdrawal";
-
-  const rpcArgs = {
-    p_request_id: requestId,
-    p_decision: decision
-  };
-
   try {
+    // Send approved withdrawals through Morzepay.
+    if (type === "withdrawal" && decision === "approved") {
+      const { data, error } = await supabase.functions.invoke(
+        "morzepay-payout",
+        {
+          body: { request_id: requestId }
+        }
+      );
+
+      if (error) throw error;
+      if (!data || data.error) {
+        throw new Error(data?.error || "Payout submission failed");
+      }
+
+      showMessage(
+        data.message || "Payout submitted. Awaiting Morzepay confirmation.",
+        "#087c16"
+      );
+
+      await window.showAdminWithdrawals();
+      return;
+    }
+
+    // Keep the existing deposit and rejection processing.
+    const rpcName = type === "deposit"
+      ? "process_solwind_deposit"
+      : "process_solwind_withdrawal";
+
+    const rpcArgs = {
+      p_request_id: requestId,
+      p_decision: decision
+    };
+
     const { data, error } = await supabase.rpc(rpcName, rpcArgs);
 
     if (error) throw error;
@@ -1094,6 +1119,7 @@ window.processAdminRequest = async function(type, requestId, decision) {
     showMessage(error.message || "Request processing failed.", "#bd2525");
   }
 };
+
 
   window.openNotifications = async function() {
   if (!currentUser) {
