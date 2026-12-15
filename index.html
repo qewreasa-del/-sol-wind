@@ -894,34 +894,46 @@ window.submitDepositRequest = async function() {
         status: "pending"
       });
 
-    if (error) throw error;
+    
+if (error) throw error;
 
-    openModal(
-      "Deposit Request Submitted",
-      `
-        <p>Amount: <strong>UGX ${amount.toLocaleString()}</strong></p>
-        <p>Payment Method: <strong>${method}</strong></p>
-        <p>Transaction ID: <strong>${reference}</strong></p>
-        <p>Status: <strong>Pending Approval</strong></p>
-        <p>Your deposit will be credited after admin verification.</p>
-      `
-    );
+openModal(
+  "Deposit Request Submitted",
+  `
+    <div style="text-align:center;padding:10px;color:#173b18">
+      <div style="font-size:40px">✓</div>
+      <h3 style="color:#397b2e">Request Received!</h3>
 
-    document.getElementById("depositAmount")?.value && 
-(document.getElementById("depositAmount").value = "");
+      <p>Amount: <strong>UGX ${amount.toLocaleString()}</strong></p>
+      <p>Payment Method: <strong>${method}</strong></p>
+      <p>Transaction ID: <strong>${reference}</strong></p>
 
-document.getElementById("depositReference")?.value &&
-(document.getElementById("depositReference").value = "");
+      <p style="background:#fff3cd;padding:10px;border-radius:10px">
+        Status: <strong>Pending Approval</strong>
+      </p>
 
-  } catch (error) {
-    showMessage(error.message || "Deposit request failed.");
-  } finally {
-    if (button) {
-      button.disabled = false;
-      button.textContent = "Submit Deposit";
-    }
+      <p>Your deposit will be credited after admin verification.</p>
+    </div>
+  `
+);
+
+// Safely clear the form fields
+const amountInput = document.getElementById("depositAmount");
+const referenceInput = document.getElementById("depositReference");
+
+if (amountInput) amountInput.value = "";
+if (referenceInput) referenceInput.value = "";
+
+} catch (error) {
+  showMessage(error.message || "Deposit request failed.");
+} finally {
+  if (button) {
+    button.disabled = false;
+    button.textContent = "Submit Deposit";
   }
+}
 };
+
 
 /* SOL WIND DEPOSIT PAYMENT DETAILS */
 
