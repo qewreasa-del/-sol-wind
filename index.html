@@ -1809,60 +1809,125 @@ const myReferralLink = myReferralCode
     `;
 
   
+
 } else if (section === "Deposit") {
-  openModal("Make a Deposit", `
-    <div style="padding:10px;color:#173b18">
+  openModal("💚 Make a Deposit", `
+    <div style="
+      padding:16px;
+      color:#173b18;
+      background:#f7fff3;
+      border-radius:18px;
+    ">
 
-      <p style="font-weight:bold;text-align:center;color:#397b2e">
-        SOL WIND PAYMENT ACCOUNTS
-      </p>
+      <div style="
+        text-align:center;
+        padding:18px 12px;
+        background:linear-gradient(135deg,#245d25,#65a83b);
+        border-radius:16px;
+        color:white;
+        margin-bottom:18px;
+      ">
+        <div style="font-size:30px">☀️</div>
+        <h2 style="margin:5px 0">SOL WIND</h2>
+        <p style="margin:0;font-size:13px">
+          Secure Mobile Money Deposit
+        </p>
+      </div>
 
-      <div style="background:#fff9dc;border:1px solid #e7a52b;padding:16px;border-radius:14px;margin:12px 0">
-        <h3 style="margin:0 0 10px;color:#397b2e">Airtel Money</h3>
-        <p>Account Name</p>
+      <h3 style="text-align:center;color:#397b2e">
+        PAYMENT ACCOUNTS
+      </h3>
+
+      <div style="
+        background:#fff9dc;
+        border:1px solid #e7a52b;
+        padding:16px;
+        border-radius:15px;
+        margin:12px 0;
+      ">
+        <h3 style="margin:0;color:#d71920">🔴 Airtel Money</h3>
+        <p style="margin:10px 0 3px;font-size:12px">ACCOUNT NAME</p>
         <strong>Jackline Tugumisirize</strong>
-        <p>Payment Number</p>
-        <strong style="font-size:20px">0707972328</strong>
+        <p style="margin:10px 0 3px;font-size:12px">PAYMENT NUMBER</p>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <strong style="font-size:21px">0707972328</strong>
+          <button onclick="copyPaymentNumber('0707972328',this)"
+            style="background:#397b2e;color:white;border:0;padding:10px;border-radius:9px;font-weight:bold">
+            COPY
+          </button>
+        </div>
       </div>
 
-      <div style="background:#fff9dc;border:1px solid #e7a52b;padding:16px;border-radius:14px;margin:12px 0">
-        <h3 style="margin:0 0 10px;color:#397b2e">MTN Mobile Money</h3>
-        <p>Account Name</p>
+      <div style="
+        background:#fff9dc;
+        border:1px solid #e7a52b;
+        padding:16px;
+        border-radius:15px;
+        margin:12px 0 20px;
+      ">
+        <h3 style="margin:0;color:#ffb900">🟡 MTN Mobile Money</h3>
+        <p style="margin:10px 0 3px;font-size:12px">ACCOUNT NAME</p>
         <strong>Hellen Asiimirwe</strong>
-        <p>Payment Number</p>
-        <strong style="font-size:20px">0769085531</strong>
+        <p style="margin:10px 0 3px;font-size:12px">PAYMENT NUMBER</p>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <strong style="font-size:21px">0769085531</strong>
+          <button onclick="copyPaymentNumber('0769085531',this)"
+            style="background:#397b2e;color:white;border:0;padding:10px;border-radius:9px;font-weight:bold">
+            COPY
+          </button>
+        </div>
       </div>
 
-      <div class="form-group">
-        <label>Amount (UGX)</label>
-        <input id="depositAmount" type="number"
-          min="5000" max="5000000"
-          placeholder="Enter amount">
+      <div style="background:white;padding:16px;border-radius:15px;border:1px solid #dcebd5">
+        <h3 style="margin-top:0;color:#397b2e">
+          💳 Deposit Information
+        </h3>
+
+        <div class="form-group">
+          <label>Amount (UGX)</label>
+          <input id="depositAmount" type="number"
+            min="5000" max="5000000"
+            placeholder="Enter amount">
+        </div>
+
+        <div class="form-group">
+          <label>Payment Method</label>
+          <select id="depositMethod">
+            <option value="">Select payment method</option>
+            <option value="Airtel">Airtel Money</option>
+            <option value="MTN">MTN Mobile Money</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Mobile Money Transaction ID</label>
+          <input id="depositReference" type="text"
+            placeholder="Enter transaction ID">
+        </div>
+
+        <button id="depositSubmit"
+          onclick="submitDepositRequest()"
+          style="
+            width:100%;
+            padding:15px;
+            background:linear-gradient(135deg,#397b2e,#76b83e);
+            color:white;
+            border:0;
+            border-radius:12px;
+            font-weight:bold;
+            font-size:16px;
+            box-shadow:0 5px 12px #397b2e33;
+          ">
+          ✓ SUBMIT DEPOSIT
+        </button>
       </div>
 
-      <div class="form-group">
-        <label>Payment Method</label>
-        <select id="depositMethod">
-          <option value="">Select payment method</option>
-          <option value="Airtel">Airtel Money</option>
-          <option value="MTN">MTN Mobile Money</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label>Mobile Money Transaction ID</label>
-        <input id="depositReference" type="text"
-          placeholder="Enter transaction ID">
-      </div>
-
-      <button id="depositSubmit"
-        onclick="submitDepositRequest()"
-        style="width:100%;padding:14px;background:#397b2e;color:white;border:0;border-radius:12px;font-weight:bold">
-        Submit Deposit
-      </button>
-
+      <p style="text-align:center;font-size:12px;color:#777;margin-top:15px">
+        Please verify the payment number before sending money.
+      </p>
     </div>
   `);
+}
 
 
 
